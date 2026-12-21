@@ -178,10 +178,29 @@
     <script src="js/api.js"></script>
 
     <script>
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        }
+
+        let backdropController = null;
+
         window.addEventListener('DOMContentLoaded', () => {
-            checkResetToken();   
+            checkResetToken();
+            applyLandingDeepLinks();
             checkExistingSession();
         });
+
+        function applyLandingDeepLinks() {
+            const skill = new URLSearchParams(location.search).get('skill');
+            if (skill) {
+                document.getElementById('filter-skill').value = skill;
+            }
+            const m = location.hash.match(/^#register(?:-(worker|client))?$/);
+            if (m && !localStorage.getItem('token')) {
+                switchTab('register');
+                document.getElementById('reg-role').value = m[1] || 'worker';
+            }
+        }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -225,6 +244,14 @@
             const target = document.getElementById(screenId);
             if (target) target.classList.add('visible');
             renderNavigation();
+
+            if (backdropController) {
+                if (screenId === 'auth-screen') {
+                    backdropController.start();
+                } else {
+                    backdropController.stop();
+                }
+            }
         }
 
         function renderNavigation() {
@@ -236,7 +263,7 @@
             if (token) {
                 nav.innerHTML = `
                     <div class="nav-buttons-group">
-                        <span class="user-badge">Hi, <strong>${username}</strong></span>
+                        <span class="user-badge">Hi, <strong>${esc(username)}</strong></span>
                         ${role === 'client' ? `<button class="btn btn-secondary nav-action" onclick="showScreen('client-screen'); loadDiscoveryFeed();">Find Talent</button>` : ''}
                         ${role === 'worker' ? `<button class="btn btn-secondary nav-action" onclick="showScreen('worker-screen'); loadWorkerDashboardData();">My Profile</button>` : ''}
                         <button class="btn btn-danger nav-action" onclick="handleLogout()">Logout</button>
@@ -286,8 +313,6 @@
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('role', data.role);
                     localStorage.setItem('username', data.username || username);
-                    
-                    // Route to proper view right away
                     checkExistingSession();
                 } else {
                     showToast(data.error || 'Login failed. Check your credentials.', 'error');
@@ -424,12 +449,12 @@
                     <div class="profile-card">
                         <div class="card-header-main">
                             <h3>${esc(w.name)}</h3>
-                            <span class="rate-tag">₦${w.rate.toLocaleString()}/hr</span>
+                            <span class="rate-tag">₦${Number(w.rate).toLocaleString()}/hr</span>
                         </div>
                         <h4 class="profile-title">${esc(w.title)}</h4>
                         <p class="profile-bio">${esc(w.bio || 'No biography provided yet.')}</p>
                         <div class="skills-wrapper">
-                            ${w.skills.map(skill => `<span class="skill-badge">${esc(skill)}</span>`).join('')}
+                            ${(w.skills || []).map(skill => `<span class="skill-badge">${esc(skill)}</span>`).join('')}
                         </div>
                         <button class="btn btn-primary" onclick="showToast('Hiring feature coming in Phase 3!', 'info')">Hire Professional</button>
                     </div>
@@ -439,10 +464,10 @@
             }
         }
 
-        (function initCyberBackdrop() {
+        backdropController = (function initCyberBackdrop() {
             const canvas = document.getElementById('cyber-canvas');
             const authScreen = document.getElementById('auth-screen');
-            if (!canvas || !authScreen) return;
+            if (!canvas || !authScreen) return null;
 
             const ctx = canvas.getContext('2d');
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -469,7 +494,19 @@
                 }));
             }
 
+            function clearCanvas() {
+                const w = authScreen.clientWidth || window.innerWidth;
+                const h = authScreen.clientHeight || window.innerHeight;
+                ctx.clearRect(0, 0, w, h);
+            }
+
             function drawFrame(time) {
+                if (!authScreen.classList.contains('visible')) {
+                    rafId = null;
+                    clearCanvas();
+                    return;
+                }
+
                 const w = authScreen.clientWidth || window.innerWidth;
                 const h = authScreen.clientHeight || window.innerHeight;
                 ctx.clearRect(0, 0, w, h);
@@ -520,36 +557,47 @@
                 }
             }
 
-            window.addEventListener('resize', resize, { passive: true });
+            function start() {
+                resize();
+                if (rafId) cancelAnimationFrame(rafId);
+                drawFrame(0);
+            }
+
+            function stop() {
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                clearCanvas();
+            }
+
+            window.addEventListener('resize', () => {
+                if (authScreen.classList.contains('visible')) resize();
+            }, { passive: true });
+
             window.addEventListener('pointermove', (e) => {
+                if (!authScreen.classList.contains('visible')) return;
                 pointer.x = e.clientX;
                 pointer.y = e.clientY;
                 pointer.active = true;
             }, { passive: true });
+
             window.addEventListener('pointerleave', () => { pointer.active = false; });
 
             document.addEventListener('visibilitychange', () => {
-                if (document.hidden && rafId) {
-                    cancelAnimationFrame(rafId);
-                    rafId = null;
-                } else if (!document.hidden && !reducedMotion && !rafId) {
-                    rafId = requestAnimationFrame(drawFrame);
+                if (document.hidden) {
+                    stop();
+                } else if (authScreen.classList.contains('visible') && !reducedMotion) {
+                    start();
                 }
             });
 
-            resize();
-            drawFrame(0);
+            if (authScreen.classList.contains('visible')) {
+                start();
+            }
+
+            return { start, stop };
         })();
     </script>
-<script>
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
-// Links coming from the landing page
-window.addEventListener('DOMContentLoaded',()=>{
-  const skill=new URLSearchParams(location.search).get('skill');
-  if(skill){document.getElementById('filter-skill').value=skill;if(localStorage.getItem('role')==='client')loadDiscoveryFeed();}
-  const m=location.hash.match(/^#register(?:-(worker|client))?$/);
-  if(m){switchTab('register');document.getElementById('reg-role').value=m[1]||'worker';}
-});
-</script>
 </body>
 </html>
