@@ -33,7 +33,7 @@ header {
     align-items: center;
     box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
     width: 100%;
-    position: fixed; /* Header stays strictly locked at the very top layer */
+    position: fixed;
     top: 0;
     left: 0;
     z-index: 1000;
@@ -43,11 +43,11 @@ header {
 .logo-area span { font-size: 0.75rem; color: #94a3b8; margin-left: 6px; }
 
 /* ── Main content area offset ─────────────────────────────────────────────── */
-main { 
-    padding: 90px 5% 3rem 5%; /* Generates spacing down below the sticky header layer */
-    max-width: 1300px; 
-    margin: 0 auto; 
-    width: 100%; 
+main {
+    padding: 90px 5% 3rem 5%;
+    max-width: 1300px;
+    margin: 0 auto;
+    width: 100%;
 }
 
 .screen         { display: none; }
@@ -68,11 +68,6 @@ main {
     z-index: 10;
 }
 
-#auth-screen:not(.visible) .cyber-motion-container,
-#auth-screen:not(.visible) #cyber-canvas {
-    display: none !important;
-}
-
 /* Motion Backdrop Components */
 .cyber-motion-container {
     position: absolute;
@@ -84,6 +79,11 @@ main {
     z-index: 1;
 }
 
+#auth-screen:not(.visible) .cyber-motion-container,
+#auth-screen:not(.visible) #cyber-canvas {
+    display: none !important;
+}
+
 #cyber-canvas {
     position: absolute;
     inset: 0;
@@ -91,20 +91,6 @@ main {
     height: 100%;
     display: block;
     pointer-events: none;
-}
-
-.cyber-grid {
-    position: absolute;
-    width: 200%;
-    height: 200%;
-    top: -50%;
-    left: -50%;
-    background-image: 
-        linear-gradient(rgba(37, 99, 235, 0.3) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(37, 99, 235, 0.3) 1px, transparent 1px);
-    background-size: 45px 45px;
-    transform: perspective(600px) rotateX(60deg);
-    animation: gridScroll 24s linear infinite;
 }
 
 .glow-orb {
@@ -131,7 +117,7 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 110px 1.25rem 3rem 1.25rem; /* Guarantees the welcome card never rolls under the top header */
+    padding: 110px 1.25rem 3rem 1.25rem;
     z-index: 5;
 }
 
@@ -214,8 +200,8 @@ input:focus, select:focus, textarea:focus {
 .btn-danger-outline:hover { background: #fef2f2; }
 
 /* ── Nav Link Elements ────────────────────────────────────────────────────── */
-.button-row       { display: flex; gap: 10px; margin-top: 1.5rem; }
-.user-badge       { color: #94a3b8; font-size: 0.85rem; margin-right: 4px; align-self: center; }
+.button-row        { display: flex; gap: 10px; margin-top: 1.5rem; }
+.user-badge        { color: #94a3b8; font-size: 0.85rem; margin-right: 4px; align-self: center; }
 .nav-buttons-group { display: flex; gap: 6px; align-items: center; }
 
 /* ── Auth tabs ────────────────────────────────────────────────────────────── */
@@ -323,8 +309,8 @@ input:focus, select:focus, textarea:focus {
     margin-bottom: 2rem;
 }
 
-.filter-inputs         { display: flex; gap: 15px; margin-top: 1rem; }
-.filter-inputs input   { flex: 1; }
+.filter-inputs       { display: flex; gap: 15px; margin-top: 1rem; }
+.filter-inputs input { flex: 1; }
 
 .grid-layout {
     display: grid;
@@ -346,22 +332,17 @@ input:focus, select:focus, textarea:focus {
 }
 .profile-card:hover { box-shadow: 0 8px 16px -4px rgba(0,0,0,0.08); }
 
-.card-header-main       { display: flex; justify-content: space-between; align-items: flex-start; }
-.card-header-main h3    { margin: 0; font-size: 1.2rem; }
-.rate-tag               { font-weight: 700; color: #16a34a; background: #f0fdf4; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.9rem; white-space: nowrap; }
-.profile-title          { margin: 0.25rem 0 1rem 0; color: var(--primary); font-weight: 500; font-size: 1rem; }
-.profile-bio            { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; flex-grow: 1; margin-bottom: 1.25rem; }
+.card-header-main    { display: flex; justify-content: space-between; align-items: flex-start; }
+.card-header-main h3 { margin: 0; font-size: 1.2rem; }
+.rate-tag            { font-weight: 700; color: #16a34a; background: #f0fdf4; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.9rem; white-space: nowrap; }
+.profile-title       { margin: 0.25rem 0 1rem 0; color: var(--primary); font-weight: 500; font-size: 1rem; }
+.profile-bio         { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; flex-grow: 1; margin-bottom: 1.25rem; }
 
-.skills-wrapper  { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.25rem; }
-.skill-badge     { background: #f1f5f9; color: var(--text-muted); padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.8rem; font-weight: 500; }
-.empty-notice    { text-align: center; color: var(--text-muted); grid-column: 1 / -1; padding: 3rem; font-size: 1.1rem; }
+.skills-wrapper { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.25rem; }
+.skill-badge    { background: #f1f5f9; color: var(--text-muted); padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.8rem; font-weight: 500; }
+.empty-notice   { text-align: center; color: var(--text-muted); grid-column: 1 / -1; padding: 3rem; font-size: 1.1rem; }
 
 /* ── Animations ───────────────────────────────────────────────────────────── */
-@keyframes gridScroll {
-    0% { background-position: 0 0; }
-    100% { background-position: 0 1080px; }
-}
-
 @keyframes floatingOrbOne {
     0% { transform: translate(0, 0) scale(1); }
     100% { transform: translate(60px, 40px) scale(1.15); }
@@ -384,7 +365,7 @@ input:focus, select:focus, textarea:focus {
     header {
         position: fixed;
         display: flex;
-        flex-direction: row !important; /* Locks header layout horizontally */
+        flex-direction: row !important;
         justify-content: space-between;
         align-items: center;
         padding: 0.65rem 4%;
@@ -406,11 +387,10 @@ input:focus, select:focus, textarea:focus {
     }
 
     .nav-buttons-group {
-        flex-direction: row !important; /* Maintains horizontal styling for buttons/badge */
+        flex-direction: row !important;
         gap: 6px;
     }
 
-    /* Target buttons in header so they remain small and compact on mobile */
     header .btn {
         width: auto !important;
         padding: 0.4rem 0.75rem;
@@ -445,7 +425,7 @@ input:focus, select:focus, textarea:focus {
     }
 
     .auth-scroll-wrapper {
-        padding-top: 90px; /* Scaled down clean zone since header is now shorter and horizontal */
+        padding-top: 90px;
         padding-bottom: 3rem;
         align-items: flex-start;
     }
