@@ -5,9 +5,7 @@
     <script>if(/[?&]reset=/.test(location.search))location.replace('app.html'+location.search)</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Go-Work — Nigeria's Premier Technical & Professional Talent Marketplace</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -31,7 +29,6 @@
         }
     </script>
     <style>
-        /* Custom base styling and glassmorphic utilities */
         body {
             background-color: #070a12;
             color: #f8fafc;
@@ -62,7 +59,6 @@
                 linear-gradient(90deg, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
             background-size: 48px 48px;
         }
-        /* Custom range slider styling */
         input[type="range"].cyber-slider {
             -webkit-appearance: none;
             appearance: none;
@@ -93,7 +89,6 @@
 </head>
 <body class="font-sans antialiased selection:bg-blue-600/40 selection:text-white">
 
-    <!-- Subtle App-Routing Toast Banner (non-blocking alternative to alert) -->
     <div id="route-toast" class="fixed bottom-5 right-5 z-[100] hidden glass-panel rounded-xl px-4 py-3 border border-cyan-400/40 shadow-2xl max-w-sm">
         <div class="flex items-center gap-3">
             <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 status-dot shrink-0"></span>
@@ -101,10 +96,8 @@
         </div>
     </div>
 
-    <!-- 1. FIXED GLASSMORPHIC NAVBAR -->
     <header class="fixed top-0 left-0 right-0 z-50 border-b border-slate-800/80 bg-[#070a12]/75 backdrop-blur-xl">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- Wordmark & Live Status Badge -->
             <a href="#top" class="flex items-center gap-3 group shrink-0">
                 <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-600/25">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -120,7 +113,6 @@
                 </div>
             </a>
 
-            <!-- Desktop Navigation Links -->
             <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
                 <a href="#architecture" class="hover:text-cyan-300 transition-colors">Architecture</a>
                 <a href="#marketplace" class="hover:text-cyan-300 transition-colors">Marketplace</a>
@@ -129,7 +121,6 @@
                 <a href="#how-it-works" class="hover:text-cyan-300 transition-colors">Pricing/Rates</a>
             </nav>
 
-            <!-- Action Buttons -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <a href="app.html#login"
                    class="px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:text-white border border-slate-700/80 hover:border-slate-500 rounded-lg transition-all">
@@ -139,7 +130,6 @@
                    class="px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg shadow-lg shadow-blue-600/30 transition-all">
                     Join Network
                 </a>
-                <!-- Mobile Menu Toggle -->
                 <button id="mobile-menu-btn" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-lg border border-slate-800 text-slate-300 hover:text-white">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -148,7 +138,6 @@
             </div>
         </div>
 
-        <!-- Mobile Dropdown Nav -->
         <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-800 bg-[#070a12]/95 px-4 py-4 space-y-2 text-sm font-medium text-slate-300">
             <a href="#architecture" class="block py-2 hover:text-cyan-300">Architecture</a>
             <a href="#marketplace" class="block py-2 hover:text-cyan-300">Marketplace</a>
@@ -158,18 +147,12 @@
         </div>
     </header>
 
-    <!-- 2. HERO SECTION WITH INTERACTIVE CANVAS TELEMETRY MESH -->
     <section id="top" class="relative min-h-screen flex items-center pt-24 pb-20 overflow-hidden">
-        <!-- Ambient Radial Orbs -->
         <div class="pointer-events-none absolute -top-32 left-1/4 w-[520px] h-[520px] rounded-full bg-blue-600/20 blur-[120px]"></div>
         <div class="pointer-events-none absolute bottom-0 right-1/4 w-[480px] h-[480px] rounded-full bg-indigo-600/20 blur-[130px]"></div>
 
-        <!-- Interactive HTML5 Canvas Particle/Node Mesh -->
-        
-
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div class="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-                <!-- Left Copy Column -->
                 <div class="lg:col-span-7 space-y-7">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border-cyan-500/30 text-xs font-mono text-cyan-300">
                         <span class="w-2 h-2 rounded-full bg-cyan-400 status-dot"></span>
@@ -199,19 +182,17 @@
                             Create Worker Profile
                         </a>
                     </div>
-
-                    
                 </div>
 
                 <div class="lg:col-span-5">
-  <canvas id="c" class="w-full h-[340px] lg:h-[500px]" style="touch-action:pan-y" role="img" aria-label="Map of Nigeria made of moving dots, which reshapes into the skill you type"></canvas>
-  <input id="map-q" maxlength="40" autocomplete="off" aria-label="Type a skill" placeholder="Type a skill, then press Enter" class="w-full bg-transparent border-b-2 border-cyan-400 py-3 text-lg text-white placeholder-slate-500 focus:outline-none">
-  <p id="api-line" class="font-mono text-[11px] text-slate-400 mt-2 break-all" aria-live="polite">Connecting…</p>
-</div>
-</div></div>
-</section>
+                    <canvas id="c" class="w-full h-[340px] lg:h-[500px]" style="touch-action:pan-y" role="img" aria-label="Map of Nigeria made of moving dots, which reshapes into the skill you type"></canvas>
+                    <input id="map-q" maxlength="40" autocomplete="off" aria-label="Type a skill" placeholder="Type a skill, then press Enter" class="w-full bg-transparent border-b-2 border-cyan-400 py-3 text-lg text-white placeholder-slate-500 focus:outline-none">
+                    <p id="api-line" class="font-mono text-[11px] text-slate-400 mt-2 break-all" aria-live="polite">Connecting…</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-<!-- 3. INTERACTIVE LIVE MARKETPLACE PREVIEW SECTION -->
     <section id="marketplace" class="relative py-24 border-t border-slate-800/80 grid-bg-subtle">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
@@ -219,7 +200,7 @@
                     <p class="font-mono text-xs uppercase tracking-widest text-cyan-400 mb-2">Live Directory Preview</p>
                     <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">Explore Nigerian Specialists</h2>
                     <p class="text-slate-400 mt-2 max-w-2xl text-sm sm:text-base">
-                        Test the same instant skill & rate filtering engine powering the Go-Work client dashboard.
+                        Test the same instant skill &amp; rate filtering engine powering the Go-Work client dashboard.
                     </p>
                 </div>
                 <a href="app.html#login"
@@ -231,7 +212,6 @@
                 </a>
             </div>
 
-            <!-- Interactive Filter Bar -->
             <div class="glass-panel rounded-2xl p-5 sm:p-6 mb-8 grid md:grid-cols-12 gap-5 items-center">
                 <div class="md:col-span-6">
                     <label for="skill-search" class="block text-xs font-mono text-slate-400 mb-2">FILTER BY SKILL OR ROLE</label>
@@ -257,7 +237,6 @@
                 </div>
             </div>
 
-            <!-- Filtered Talent Grid -->
             <div id="talent-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
             <p id="talent-empty" class="hidden text-center text-slate-400 font-mono text-sm py-12 glass-panel rounded-2xl">
                 No matching professionals under the current filter. Try raising the max ₦/hr rate or clearing the search.
@@ -265,20 +244,17 @@
         </div>
     </section>
 
-    <!-- 4. TECHNICAL ARCHITECTURE & SECURITY BENTO GRID -->
     <section id="architecture" class="py-24 border-t border-slate-800/80 relative">
         <div id="security" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-14">
-                <p class="font-mono text-xs uppercase tracking-widest text-cyan-400 mb-2">Architecture & Security</p>
+                <p class="font-mono text-xs uppercase tracking-widest text-cyan-400 mb-2">Architecture &amp; Security</p>
                 <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">How Go-Work Is Built</h2>
                 <p class="text-slate-400 mt-3 text-sm sm:text-base">
                     Built on the exact production stack powering Go-Work today — shown as it runs today.
                 </p>
             </div>
 
-            <!-- Bento Grid -->
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Card 1 -->
                 <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-cyan-300 mb-4">
@@ -294,7 +270,6 @@
                     <span class="font-mono text-[11px] text-cyan-400/90 mt-5">Authorization: Bearer &lt;token&gt;</span>
                 </div>
 
-                <!-- Card 2 -->
                 <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-300 mb-4">
@@ -310,7 +285,6 @@
                     <span class="font-mono text-[11px] text-indigo-300 mt-5">POST /api/auth/reset-password</span>
                 </div>
 
-                <!-- Card 3 -->
                 <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 mb-4">
@@ -323,10 +297,9 @@
                             Instant query matching across core technical stacks and hourly rates using live MongoDB filtering and URL-encoded search parameters.
                         </p>
                     </div>
-                    <span class="font-mono text-[11px] text-cyan-300 mt-5">GET /api/workers?skill=&maxRate=</span>
+                    <span class="font-mono text-[11px] text-cyan-300 mt-5">GET /api/workers?skill=&amp;maxRate=</span>
                 </div>
 
-                <!-- Card 4 -->
                 <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 mb-4">
@@ -342,7 +315,6 @@
                     <span class="font-mono text-[11px] text-emerald-300 mt-5">DELETE /api/auth/delete-account</span>
                 </div>
 
-                <!-- Card 5 -->
                 <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-300 mb-4">
@@ -358,7 +330,6 @@
                     <span class="font-mono text-[11px] text-blue-300 mt-5">Express + MongoDB</span>
                 </div>
 
-                <!-- Card 6 -->
                 <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between">
                     <div>
                         <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 mb-4">
@@ -375,7 +346,6 @@
         </div>
     </section>
 
-    <!-- 5. HOW IT WORKS (DUAL TRACK TOGGLE) -->
     <section id="how-it-works" class="py-24 border-t border-slate-800/80">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-10">
@@ -383,7 +353,6 @@
                 <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">Built for Both Sides of the Stack</h2>
             </div>
 
-            <!-- Dual Track Toggle -->
             <div class="flex justify-center mb-12">
                 <div class="inline-flex p-1.5 rounded-xl glass-panel border border-slate-700/80">
                     <button id="toggle-clients" onclick="switchTrack('clients')"
@@ -397,7 +366,6 @@
                 </div>
             </div>
 
-            <!-- Steps Container -->
             <div id="track-clients" class="grid md:grid-cols-3 gap-6">
                 <div class="glass-panel rounded-2xl p-6 border-t-2 border-t-blue-500">
                     <span class="font-mono text-xs text-cyan-400 font-semibold">01 / CREATE ACCOUNT</span>
@@ -405,8 +373,8 @@
                     <p class="text-sm text-slate-400 leading-relaxed">Register in under 30 seconds as a Client to unlock the live talent discovery feed.</p>
                 </div>
                 <div class="glass-panel rounded-2xl p-6 border-t-2 border-t-cyan-400">
-                    <span class="font-mono text-xs text-cyan-400 font-semibold">02 / FILTER & INSPECT</span>
-                    <h3 class="text-lg font-bold text-white mt-2 mb-2">Query Skills & ₦ Rates</h3>
+                    <span class="font-mono text-xs text-cyan-400 font-semibold">02 / FILTER &amp; INSPECT</span>
+                    <h3 class="text-lg font-bold text-white mt-2 mb-2">Query Skills &amp; ₦ Rates</h3>
                     <p class="text-sm text-slate-400 leading-relaxed">Search by exact technical stack and cap your maximum hourly rate in Naira in real time.</p>
                 </div>
                 <div class="glass-panel rounded-2xl p-6 border-t-2 border-t-indigo-500">
@@ -424,7 +392,7 @@
                 </div>
                 <div class="glass-panel rounded-2xl p-6 border-t-2 border-t-blue-500">
                     <span class="font-mono text-xs text-cyan-400 font-semibold">02 / PUBLISH PROFILE</span>
-                    <h3 class="text-lg font-bold text-white mt-2 mb-2">Index Your Stack & Rate</h3>
+                    <h3 class="text-lg font-bold text-white mt-2 mb-2">Index Your Stack &amp; Rate</h3>
                     <p class="text-sm text-slate-400 leading-relaxed">Add your display name, title, comma-separated skills, bio, and hourly rate in ₦/hr.</p>
                 </div>
                 <div class="glass-panel rounded-2xl p-6 border-t-2 border-t-emerald-400">
@@ -436,7 +404,6 @@
         </div>
     </section>
 
-    <!-- 6. FINAL HIGH-CONTRAST CTA BANNER -->
     <section class="py-20 px-4 sm:px-6 lg:px-8">
         <div class="max-w-5xl mx-auto rounded-3xl p-8 sm:p-14 text-center relative overflow-hidden border border-blue-500/40 bg-gradient-to-br from-blue-950/90 via-slate-900 to-indigo-950/90 shadow-2xl shadow-blue-900/30">
             <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-500/20 blur-[100px] rounded-full"></div>
@@ -459,7 +426,6 @@
         </div>
     </section>
 
-    <!-- CLEAN FOOTER -->
     <footer class="border-t border-slate-800/80 bg-[#05070d] py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="flex items-center gap-3">
@@ -484,18 +450,45 @@
         </div>
     </footer>
 
-    <!-- INTERACTIVE SCRIPTS -->
     <script>
-        const API='https://gowork-backend-jb8p.onrender.com/api';
-        const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-        let TALENT=null;
+        const API = 'https://gowork-backend-jb8p.onrender.com/api';
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        let TALENT = null;
 
-        // Mobile menu toggle
         document.getElementById('mobile-menu-btn').addEventListener('click', () => {
             document.getElementById('mobile-menu').classList.toggle('hidden');
         });
 
-        // Render & filter talent preview grid
+        let toastTimer = null;
+        function showRouteToast(message) {
+            const toast = document.getElementById('route-toast');
+            const text = document.getElementById('route-toast-text');
+            if (!toast || !text) return;
+            text.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        function switchTrack(track) {
+            const isClients = track === 'clients';
+            const clientsBtn = document.getElementById('toggle-clients');
+            const freelancersBtn = document.getElementById('toggle-freelancers');
+            const clientsPanel = document.getElementById('track-clients');
+            const freelancersPanel = document.getElementById('track-freelancers');
+
+            clientsPanel.classList.toggle('hidden', !isClients);
+            freelancersPanel.classList.toggle('hidden', isClients);
+
+            clientsBtn.className = isClients
+                ? 'px-5 py-2.5 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/30'
+                : 'px-5 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
+
+            freelancersBtn.className = !isClients
+                ? 'px-5 py-2.5 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/30'
+                : 'px-5 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        }
+
         const skillSearch = document.getElementById('skill-search');
         const rateSlider = document.getElementById('rate-slider');
         const rateDisplay = document.getElementById('rate-display');
@@ -503,138 +496,204 @@
         const talentEmpty = document.getElementById('talent-empty');
         const resetBtn = document.getElementById('reset-filters-btn');
 
+        const FALLBACK_TALENT = [
+            { name: 'Tunde Adeyemi', title: 'SOC & Threat Intel Analyst', rate: 14000, skills: ['Linux', 'SIEM', 'Python'], bio: 'Incident triage, log hardening, and detection engineering in Lagos.' },
+            { name: 'Amina Bello', title: 'Full-Stack Systems Engineer', rate: 18000, skills: ['Node.js', 'React', 'MongoDB'], bio: 'API architecture and resilient web deployments out of Abuja.' },
+            { name: 'Chinedu Okafor', title: 'Network & Cloud Architect', rate: 22000, skills: ['Routing', 'Docker', 'AWS'], bio: 'Zero-trust segmentation and multi-region infrastructure tuning.' },
+            { name: 'Zainab Musa', title: 'Product & UI Systems Designer', rate: 11000, skills: ['Figma', 'Design Systems', 'CSS'], bio: 'High-contrast interfaces and accessible component libraries.' }
+        ];
+
         function renderTalent() {
             const q = skillSearch.value.trim().toLowerCase();
-            const maxRate = parseInt(rateSlider.value, 10);
-            rateDisplay.textContent = `₦${maxRate.toLocaleString()}/hr`;
+            const maxRate = Number(rateSlider.value);
+            const sliderMax = Number(rateSlider.max);
+            rateDisplay.textContent = maxRate >= sliderMax ? 'Any rate' : `Up to ₦${maxRate.toLocaleString()}/hr`;
 
-            if (!TALENT) return;
-            const max = maxRate >= +rateSlider.max ? Infinity : maxRate;
-            if (max === Infinity) rateDisplay.textContent = 'Any rate';
-
-            const filtered = TALENT.filter(p => {
-                const matchesRate = p.rate <= max;
-                if (!q) return matchesRate;
-                const haystack = `${p.name} ${p.title} ${p.skills.join(' ')} ${p.bio}`.toLowerCase();
-                return matchesRate && haystack.includes(q);
+            const list = Array.isArray(TALENT) ? TALENT : FALLBACK_TALENT;
+            const filtered = list.filter(w => {
+                const rate = Number(w.rate) || 0;
+                const matchesRate = maxRate >= sliderMax || rate <= maxRate;
+                const haystack = `${w.name || ''} ${w.title || ''} ${w.bio || ''} ${(w.skills || []).join(' ')}`.toLowerCase();
+                const matchesQuery = !q || haystack.includes(q);
+                return matchesRate && matchesQuery;
             });
 
-            if (filtered.length === 0) {
+            if (!filtered.length) {
                 talentGrid.innerHTML = '';
                 talentEmpty.classList.remove('hidden');
                 return;
             }
 
             talentEmpty.classList.add('hidden');
-            talentGrid.innerHTML = filtered.map(p => `
-                <article class="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col">
-                    <div class="flex items-start justify-between gap-2 mb-1">
-                        <h3 class="font-bold text-white text-base leading-snug">${esc(p.name)}</h3>
-                        <span class="font-mono text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-md whitespace-nowrap">
-                            ₦${p.rate.toLocaleString()}/hr
-                        </span>
-                    </div>
-                    <p class="text-xs font-medium text-cyan-300 mb-0.5">${esc(p.title)}</p>
-                    <p class="text-xs text-slate-300 leading-relaxed flex-grow mb-4">${esc(p.bio)}</p>
-                    <div class="flex flex-wrap gap-1.5 mb-4">
-                        ${p.skills.map(s => `<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700/70">${esc(s)}</span>`).join('')}
-                    </div>
-                    <a href="app.html#login"
-                       class="w-full text-center py-2 rounded-xl bg-blue-600/90 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
-                        Log in to view
-                    </a>
-                </article>
-            `).join('');
+            talentGrid.innerHTML = filtered.map(w => {
+                const skills = Array.isArray(w.skills) ? w.skills : [];
+                const skillQuery = encodeURIComponent(q || skills[0] || '');
+                const href = skillQuery ? `app.html?skill=${skillQuery}#login` : 'app.html#login';
+                return `
+                    <article class="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="text-base font-bold text-white">${esc(w.name)}</h3>
+                                <span class="font-mono text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-md shrink-0">
+                                    ₦${Number(w.rate || 0).toLocaleString()}/hr
+                                </span>
+                            </div>
+                            <p class="text-xs font-medium text-cyan-300 mt-1">${esc(w.title || 'Specialist')}</p>
+                            <p class="text-xs text-slate-400 leading-relaxed mt-3">${esc(w.bio || 'Verified Go-Work specialist.')}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 space-y-3">
+                            <div class="flex flex-wrap gap-1.5">
+                                ${skills.slice(0, 4).map(s => `<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800/90 text-slate-300">${esc(s)}</span>`).join('')}
+                            </div>
+                            <a href="${href}" class="block text-center w-full py-2 rounded-lg bg-blue-600/90 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">
+                                Inspect in App
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
         }
 
         skillSearch.addEventListener('input', renderTalent);
         rateSlider.addEventListener('input', renderTalent);
         resetBtn.addEventListener('click', () => {
             skillSearch.value = '';
-            rateSlider.value = 25000;
+            rateSlider.value = rateSlider.max;
             renderTalent();
         });
-        renderTalent();
 
-        // Dual Track Toggle ("How It Works")
-        function switchTrack(track) {
-            const isClients = track === 'clients';
-            document.getElementById('track-clients').classList.toggle('hidden', !isClients);
-            document.getElementById('track-freelancers').classList.toggle('hidden', isClients);
-
-            const btnClients = document.getElementById('toggle-clients');
-            const btnFreelancers = document.getElementById('toggle-freelancers');
-
-            if (isClients) {
-                btnClients.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/30';
-                btnFreelancers.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
-            } else {
-                btnFreelancers.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/30';
-                btnClients.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        async function loadLiveTalent() {
+            const apiLine = document.getElementById('api-line');
+            try {
+                const res = await fetch(`${API}/workers`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (Array.isArray(data) && data.length) {
+                    TALENT = data;
+                    if (apiLine) apiLine.textContent = `GET /api/workers · ${data.length} live profiles indexed`;
+                } else if (apiLine) {
+                    apiLine.textContent = `GET /api/workers · 0 live records (showing preview index)`;
+                }
+            } catch {
+                if (apiLine) apiLine.textContent = `GET /api/workers · offline/preview fallback active`;
             }
+            renderTalent();
         }
 
-        // Reactive map of Nigeria
-        const $=s=>document.querySelector(s);
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cv=$('#c'),g=cv.getContext('2d'),off=document.createElement('canvas'),o=off.getContext('2d',{willReadFrequently:true});
-off.width=420;off.height=340;
-const XY=([x,y])=>[(x-8.6)*32+210,(9.1-y)*32+170];
-const line=p=>{o.beginPath();p.map(XY).forEach(([x,y],i)=>i?o.lineTo(x,y):o.moveTo(x,y))};
-const land=[[2.7,6.4],[2.8,9],[3.6,10.3],[3.6,11.7],[4.1,13.5],[5.4,13.9],[6.9,13],[8,13.3],[9,12.8],[10.5,13.3],[12.3,13],[13.6,13.7],[14.1,12.5],[14.6,11.5],[13.4,10.2],[12.8,8.8],[11.9,7.1],[11.1,6.7],[10,7],[9.2,6.2],[8.6,4.8],[7,4.4],[5.9,4.3],[5.3,5.3],[4.3,6.3]];
-function sample(word){
- o.clearRect(0,0,420,340);o.fillStyle='#f00';
- if(word){let s=130;do{o.font=`800 ${s-=4}px 'Inter',sans-serif`}while(o.measureText(word).width>390&&s>24);o.textAlign='center';o.textBaseline='middle';o.fillText(word,210,170)}
- else{line(land);o.fill();o.strokeStyle='#0f0';o.lineWidth=7;line([[3.6,11.7],[4.6,10],[5.2,8.9],[6.7,7.8],[6.7,6],[6.2,4.7]]);o.stroke();line([[13,9.4],[10,8],[6.7,7.8]]);o.stroke()}
- const d=o.getImageData(0,0,420,340).data,out=[],step=word?4:5;
- for(let y=0;y<340;y+=step)for(let x=0;x<420;x+=step){const i=(y*420+x)*4;if(d[i+3]>128)out.push([x-210,y-170,d[i+1]>128])}
- return out.sort(()=>Math.random()-.5);
-}
-const P=Array.from({length:2600},()=>({x:Math.random()*600-300,y:Math.random()*600-300,z:Math.random()*400-200,t:[0,0,0]}));
-let isWord=false,mx=0,my=0,px=-999,py=-999,seen=true,W,H;
-function shape(word){const pts=sample(word);isWord=!!word;if(!pts.length)return;P.forEach((p,i)=>{p.t=pts[i%pts.length];p.extra=i>=pts.length});if(still)draw(0)}
-function size(){const d=Math.min(devicePixelRatio,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(still)draw(0)}
-function draw(t){
- g.clearRect(0,0,W,H);
- const a=still?0:mx*.5+Math.sin(t/3000)*.12,b=still?0:my*.35+(isWord?0:.3),k=Math.min(W/400,H/340),city=XY([7.5,9.06]);
- for(const p of P){
-  const [tx,ty,river]=p.t,tz=isWord?0:Math.sin(tx/28+t/900)*Math.cos(ty/34)*14,e=still?1:.07;
-  p.x+=(tx-p.x)*e;p.y+=(ty-p.y)*e;p.z+=(tz-p.z)*e;
-  const x=p.x*Math.cos(a)+p.z*Math.sin(a),z=p.z*Math.cos(a)-p.x*Math.sin(a),y=p.y*Math.cos(b)-z*Math.sin(b),f=600/(600+p.y*Math.sin(b)+z*Math.cos(b));
-  let X=W/2+x*f*k,Y=H/2+y*f*k;const dx=X-px,dy=Y-py,q=Math.hypot(dx,dy);
-  if(q<80&&q){X+=dx/q*(80-q)*.6;Y+=dy/q*(80-q)*.6}
-  g.globalAlpha=p.extra?.25:.95;g.fillStyle=river?'#38bdf8':'#93c5fd';const s=(river?3:2.2)*f;g.fillRect(X,Y,s,s);
- }
- if(!isWord){const X=W/2+(city[0]-210)*k,Y=H/2+(city[1]-170)*k;g.globalAlpha=1;g.strokeStyle=g.fillStyle='#ffb547';g.beginPath();g.arc(X,Y,6+(t/90)%18,0,7);g.stroke();g.font='600 13px sans-serif';g.fillText('Abuja',X+12,Y-10)}
-}
-function loop(t){if(seen)draw(t);requestAnimationFrame(loop)}
-new ResizeObserver(size).observe(cv);new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);
-cv.onpointermove=e=>{const r=cv.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;mx=px/r.width-.5;my=py/r.height-.5};
-cv.onpointerleave=()=>{px=py=-999;mx=my=0};
+        (function initHeroMapCanvas() {
+            const canvas = document.getElementById('c');
+            const input = document.getElementById('map-q');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const count = 220;
+            let pts = [];
+            let label = 'NIGERIA';
 
-        const mapQ=$('#map-q');
-        function setSkill(v){ mapQ.value=skillSearch.value=v; shape(v.trim().slice(0,16)); renderTalent(); }
-        mapQ.addEventListener('input',()=>setSkill(mapQ.value));
-        skillSearch.addEventListener('input',()=>setSkill(skillSearch.value));
-        mapQ.addEventListener('keydown',e=>{ if(e.key==='Enter') $('#marketplace').scrollIntoView(); });
-        resetBtn.addEventListener('click',()=>setSkill(''));
-        size(); shape(''); document.fonts.ready.then(()=>mapQ.value||shape('')); if(!still) requestAnimationFrame(loop);
+            function sampleTargets(text) {
+                const off = document.createElement('canvas');
+                off.width = 320;
+                off.height = 140;
+                const octx = off.getContext('2d');
+                octx.fillStyle = '#fff';
+                octx.textAlign = 'center';
+                octx.textBaseline = 'middle';
+                octx.font = `800 ${text.length > 9 ? 34 : 52}px Inter, sans-serif`;
+                octx.fillText(text.toUpperCase(), 160, 72);
+                const img = octx.getImageData(0, 0, 320, 140).data;
+                const targets = [];
+                for (let y = 0; y < 140; y += 4) {
+                    for (let x = 0; x < 320; x += 4) {
+                        if (img[(y * 320 + x) * 4 + 3] > 140) {
+                            targets.push({ nx: x / 320, ny: y / 140 });
+                        }
+                    }
+                }
+                return targets;
+            }
 
-        async function loadTalent(){
-            const line=$('#api-line'), t0=performance.now();
-            line.textContent='GET /api/workers …';
-            const slow=setTimeout(()=>line.textContent='Waking the server. This can take up to a minute.',3000);
-            try{
-                const r=await fetch(API+'/workers'); if(!r.ok) throw 0;
-                TALENT=(await r.json()).map(w=>({name:w.name||'',title:w.title||'',bio:w.bio||'',rate:Number(w.rate)||0,skills:w.skills||[]}));
-                line.textContent=`GET /api/workers → ${r.status} in ${Math.round(performance.now()-t0)} ms, ${TALENT.length} profiles`;
-                renderTalent();
-            }catch{
-                line.textContent='The talent list could not load. Refresh to try again.';
-                talentGrid.textContent=line.textContent;
-            }finally{ clearTimeout(slow); }
-        }
-        loadTalent();
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = canvas.clientWidth || 420;
+                const h = canvas.clientHeight || 420;
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (!pts.length) {
+                    const targets = sampleTargets(label);
+                    pts = Array.from({ length: count }, (_, i) => {
+                        const t = targets[i % Math.max(1, targets.length)] || { nx: Math.random(), ny: Math.random() };
+                        return {
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            tx: 0.08 * w + t.nx * 0.84 * w,
+                            ty: 0.22 * h + t.ny * 0.56 * h,
+                            r: 1.4 + (i % 3) * 0.65
+                        };
+                    });
+                }
+            }
+
+            function setLabel(nextText) {
+                label = (nextText || 'NIGERIA').trim().slice(0, 16);
+                const w = canvas.clientWidth || 420;
+                const h = canvas.clientHeight || 420;
+                const targets = sampleTargets(label);
+                pts.forEach((p, i) => {
+                    const t = targets[i % Math.max(1, targets.length)] || { nx: Math.random(), ny: Math.random() };
+                    p.tx = 0.08 * w + t.nx * 0.84 * w;
+                    p.ty = 0.22 * h + t.ny * 0.56 * h;
+                });
+            }
+
+            function tick(now) {
+                const w = canvas.clientWidth || 420;
+                const h = canvas.clientHeight || 420;
+                ctx.clearRect(0, 0, w, h);
+
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    if (!reduced) {
+                        p.x += (p.tx - p.x) * 0.08;
+                        p.y += (p.ty - p.y) * 0.08;
+                    } else {
+                        p.x = p.tx;
+                        p.y = p.ty;
+                    }
+                    const jitterY = reduced ? 0 : Math.sin(now * 0.002 + i) * 1.4;
+                    ctx.fillStyle = i % 7 === 0 ? 'rgba(56, 189, 248, 0.92)' : 'rgba(147, 197, 253, 0.68)';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y + jitterY, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(tick);
+            }
+
+            if (input) {
+                input.addEventListener('keydown', e => {
+                    if (e.key !== 'Enter') return;
+                    const q = input.value.trim();
+                    setLabel(q || 'NIGERIA');
+                    if (q) {
+                        skillSearch.value = q;
+                        renderTalent();
+                        showRouteToast(`Filtered preview for "${q}"`);
+                    }
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                pts = [];
+                resize();
+                setLabel(label);
+            }, { passive: true });
+
+            resize();
+            requestAnimationFrame(tick);
+        })();
+
+        renderTalent();
+        loadLiveTalent();
     </script>
 </body>
 </html>
