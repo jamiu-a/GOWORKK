@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Go-Work | Premium Talent Marketplace</title>
+    <title>Go-Work | Trades &amp; Talent Marketplace</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -57,7 +57,7 @@
     <header>
         <div class="logo-area">
             <h1><a href="index.html" style="color:inherit;text-decoration:none">Go-Work</a></h1>
-            <span>Talent Marketplace</span>
+            <span>Trades Marketplace</span>
         </div>
         <nav id="nav-links"></nav>
     </header>
@@ -75,7 +75,7 @@
             <div class="auth-scroll-wrapper">
                 <div class="card card-center glass-card">
                     <h2>Welcome to Go-Work</h2>
-                    <p style="color:#64748b;margin-bottom:1.5rem;">Connect with professional freelancers and businesses across Nigeria.</p>
+                    <p style="color:#64748b;margin-bottom:1.5rem;">Connect with plumbers, carpenters, electricians, and local artisans across Nigeria.</p>
 
                     <div class="auth-tabs">
                         <button id="tab-login"    class="auth-tab active" onclick="switchTab('login')">Log In</button>
@@ -113,7 +113,7 @@
                         <div class="form-group">
                             <label>Account Type</label>
                             <select id="reg-role">
-                                <option value="worker">Freelancer — I'm looking for work</option>
+                                <option value="worker">Tradesperson / Worker — I'm looking for jobs</option>
                                 <option value="client">Client — I'm looking to hire</option>
                             </select>
                         </div>
@@ -125,10 +125,10 @@
 
         <section id="client-screen" class="screen">
             <div class="search-filter-bar">
-                <h2>Find Professional Freelancers</h2>
+                <h2>Find Local Tradespeople</h2>
                 <div class="filter-inputs">
-                    <input type="text"   id="filter-skill" placeholder="Search by skill (e.g. Java, Design)" oninput="loadDiscoveryFeed()">
-                    <input type="number" id="filter-rate"  placeholder="Max hourly rate (₦)"                 oninput="loadDiscoveryFeed()">
+                    <input type="text"   id="filter-skill" placeholder="Search by trade (e.g. Plumbing, Carpentry, Welding)" oninput="loadDiscoveryFeed()">
+                    <input type="number" id="filter-rate"  placeholder="Max hourly rate (₦)"                                oninput="loadDiscoveryFeed()">
                 </div>
             </div>
             <div id="worker-grid" class="grid-layout"></div>
@@ -137,32 +137,32 @@
         <section id="worker-screen" class="screen">
             <div class="dashboard-container">
                 <div class="card">
-                    <h2>Your Professional Profile</h2>
-                    <p style="color:#64748b;margin-bottom:1.5rem;">Keep your profile up to date to attract the right clients.</p>
+                    <h2>Your Trade Profile</h2>
+                    <p style="color:#64748b;margin-bottom:1.5rem;">Keep your specialty, skills, and hourly Naira rate up to date.</p>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>Full Display Name</label>
-                            <input type="text" id="w-name" placeholder="e.g. John Doe">
+                            <input type="text" id="w-name" placeholder="e.g. Sadiq Abdullahi">
                         </div>
                         <div class="form-group">
-                            <label>Professional Title</label>
-                            <input type="text" id="w-title" placeholder="e.g. Lead Network Engineer">
+                            <label>Trade / Specialty Title</label>
+                            <input type="text" id="w-title" placeholder="e.g. Master Plumber & Pipefitter">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
                             <label>Core Skills <span style="color:#94a3b8;font-weight:400;">(comma separated)</span></label>
-                            <input type="text" id="w-skills" placeholder="e.g. Linux, Cybersecurity, Python">
+                            <input type="text" id="w-skills" placeholder="e.g. Plumbing, Carpentry, Electrical, HVAC">
                         </div>
                         <div class="form-group">
                             <label>Hourly Rate <span style="color:#94a3b8;font-weight:400;">(₦ / hour)</span></label>
-                            <input type="number" id="w-rate" placeholder="e.g. 5000">
+                            <input type="number" id="w-rate" placeholder="e.g. 6500">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Professional Biography</label>
-                        <textarea id="w-bio" rows="5" placeholder="Describe your experience, past projects, and what makes you stand out..."></textarea>
+                        <label>Work Experience &amp; Bio</label>
+                        <textarea id="w-bio" rows="5" placeholder="Describe your tools, past jobs, service areas, and turnaround times..."></textarea>
                     </div>
 
                     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:0.5rem;">
@@ -264,7 +264,7 @@
                 nav.innerHTML = `
                     <div class="nav-buttons-group">
                         <span class="user-badge">Hi, <strong>${esc(username)}</strong></span>
-                        ${role === 'client' ? `<button class="btn btn-secondary nav-action" onclick="showScreen('client-screen'); loadDiscoveryFeed();">Find Talent</button>` : ''}
+                        ${role === 'client' ? `<button class="btn btn-secondary nav-action" onclick="showScreen('client-screen'); loadDiscoveryFeed();">Find Trades</button>` : ''}
                         ${role === 'worker' ? `<button class="btn btn-secondary nav-action" onclick="showScreen('worker-screen'); loadWorkerDashboardData();">My Profile</button>` : ''}
                         <button class="btn btn-danger nav-action" onclick="handleLogout()">Logout</button>
                     </div>
@@ -441,7 +441,7 @@
                 const workers = await getWorkers(skillQuery, rateQuery);
 
                 if (!workers || workers.length === 0) {
-                    grid.innerHTML = `<div class="empty-notice">No freelancers match your search. Try adjusting the filters.</div>`;
+                    grid.innerHTML = `<div class="empty-notice">No tradespeople match your search. Try adjusting the filters.</div>`;
                     return;
                 }
 
@@ -452,15 +452,15 @@
                             <span class="rate-tag">₦${Number(w.rate).toLocaleString()}/hr</span>
                         </div>
                         <h4 class="profile-title">${esc(w.title)}</h4>
-                        <p class="profile-bio">${esc(w.bio || 'No biography provided yet.')}</p>
+                        <p class="profile-bio">${esc(w.bio || 'No work summary provided yet.')}</p>
                         <div class="skills-wrapper">
                             ${(w.skills || []).map(skill => `<span class="skill-badge">${esc(skill)}</span>`).join('')}
                         </div>
-                        <button class="btn btn-primary" onclick="showToast('Hiring feature coming in Phase 3!', 'info')">Hire Professional</button>
+                        <button class="btn btn-primary" onclick="showToast('Booking & dispatch coming in Phase 3!', 'info')">Request Service</button>
                     </div>
                 `).join('');
             } catch (e) {
-                grid.innerHTML = `<div class="empty-notice" style="color:#ef4444;">Could not load talent. Please refresh the page.</div>`;
+                grid.innerHTML = `<div class="empty-notice" style="color:#ef4444;">Could not load workers. Please refresh the page.</div>`;
             }
         }
 
