@@ -79,6 +79,15 @@ main {
     z-index: 1;
 }
 
+#cyber-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
 .cyber-grid {
     position: absolute;
     width: 200%;
