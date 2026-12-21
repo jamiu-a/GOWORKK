@@ -86,7 +86,7 @@ main {
     top: -50%;
     left: -50%;
     background-image: 
-        linear-gradient(rgba(37, 99, 235, 0.05) 1px, transparent 1px),
+        linear-gradient(rgba(37, 99, 235, 0.3) 1px, transparent 1px),
         linear-gradient(90deg, rgba(37, 99, 235, 0.3) 1px, transparent 1px);
     background-size: 45px 45px;
     transform: perspective(600px) rotateX(60deg);
