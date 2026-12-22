@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Go-Work | Trades &amp; Talent Marketplace</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <div id="toast-container"></div>
+
+    <div id="forgot-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeForgotModal()">&#x2715;</button>
+            <h3>Reset your password</h3>
+            <p style="color:#64748b;margin-bottom:1.25rem;font-size:0.9rem;">Enter the email address on your account and we'll send you a reset link.</p>
+            <div class="form-group">
+                <label>Email address</label>
+                <input type="email" id="forgot-email" placeholder="you@example.com">
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="handleForgotPassword()">Send Reset Link</button>
+        </div>
+    </div>
+
+    <div id="reset-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3>Set a new password</h3>
+            <p style="color:#64748b;margin-bottom:1.25rem;font-size:0.9rem;">Choose a new password for your account. Must be at least 6 characters.</p>
+            <div class="form-group">
+                <label>New password</label>
+                <input type="password" id="reset-new-password" placeholder="New password">
+            </div>
+            <div class="form-group">
+                <label>Confirm new password</label>
+                <input type="password" id="reset-confirm-password" placeholder="Confirm password">
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="handleResetPassword()">Update Password</button>
+        </div>
+    </div>
+
+    <div id="delete-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3 style="color:#ef4444;">Delete your account</h3>
+            <p style="color:#64748b;margin-bottom:1.25rem;font-size:0.9rem;">This will permanently erase your account, profile, and all data. <strong>This cannot be undone.</strong></p>
+            <div class="form-group">
+                <label>Type <strong>DELETE</strong> to confirm</label>
+                <input type="text" id="delete-confirm-input" placeholder="DELETE">
+            </div>
+            <div class="button-row">
+                <button class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('delete-modal').style.display='none'">Cancel</button>
+                <button class="btn btn-danger" style="flex:1;" onclick="handleDeleteAccount()">Yes, delete my account</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo-area">
+            <h1><a href="index.html" style="color:inherit;text-decoration:none">Go-Work</a></h1>
+            <span>Trades Marketplace</span>
+        </div>
+        <nav id="nav-links"></nav>
+    </header>
+
+    <main id="main-content">
+
+        <section id="auth-screen" class="screen visible">
+            <div class="cyber-motion-container">
+                <canvas id="globe-canvas"></canvas>
+            </div>
+
+            <div class="auth-scroll-wrapper">
+                <div class="card card-center glass-card">
+                    <h2>Welcome to Go-Work</h2>
+                    <p style="color:#64748b;margin-bottom:1.5rem;">Connect with plumbers, carpenters, electricians, and local artisans across Nigeria.</p>
+
+                    <div class="auth-tabs">
+                        <button id="tab-login"    class="auth-tab active" onclick="switchTab('login')">Log In</button>
+                        <button id="tab-register" class="auth-tab"        onclick="switchTab('register')">Create Account</button>
+                    </div>
+
+                    <div id="login-form">
+                        <div class="form-group">
+                            <label>Username or Email</label>
+                            <input type="text" id="login-username" placeholder="Enter username or email">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" placeholder="Enter password" onkeydown="if(event.key==='Enter') handleLogin()">
+                        </div>
+                        <button class="btn btn-primary" style="width:100%;margin-bottom:0.75rem;" onclick="handleLogin()">Log In</button>
+                        <p style="text-align:center;font-size:0.85rem;">
+                            <a href="#" onclick="openForgotModal()" style="color:#2563eb;text-decoration:none;">Forgot your password?</a>
+                        </p>
+                    </div>
+
+                    <div id="register-form" style="display:none;">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="reg-username" placeholder="Choose a username">
+                        </div>
+                        <div class="form-group">
+                            <label>Email address</label>
+                            <input type="email" id="reg-email" placeholder="you@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Password <span style="color:#94a3b8;font-weight:400;">(min. 6 characters)</span></label>
+                            <input type="password" id="reg-password" placeholder="Create a password">
+                        </div>
+                        <div class="form-group">
+                            <label>Account Type</label>
+                            <select id="reg-role">
+                                <option value="worker">Tradesperson / Worker — I'm looking for jobs</option>
+                                <option value="client">Client — I'm looking to hire</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" style="width:100%;" onclick="handleRegister()">Create Account</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="client-screen" class="screen">
+            <div class="search-filter-bar">
+                <h2>Find Local Tradespeople</h2>
+                <div class="filter-inputs">
+                    <input type="text"   id="filter-skill" placeholder="Search by trade (e.g. Plumbing, Carpentry, Welding)" oninput="loadDiscoveryFeed()">
+                    <input type="number" id="filter-rate"  placeholder="Max hourly rate (₦)"                                oninput="loadDiscoveryFeed()">
+                </div>
+            </div>
+            <div id="worker-grid" class="grid-layout"></div>
+        </section>
+
+        <section id="worker-screen" class="screen">
+            <div class="dashboard-container">
+                <div class="card">
+                    <h2>Your Trade Profile</h2>
+                    <p style="color:#64748b;margin-bottom:1.5rem;">Keep your specialty, skills, and hourly Naira rate up to date.</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Display Name</label>
+                            <input type="text" id="w-name" placeholder="e.g. Sadiq Abdullahi">
+                        </div>
+                        <div class="form-group">
+                            <label>Trade / Specialty Title</label>
+                            <input type="text" id="w-title" placeholder="e.g. Master Plumber &amp; Pipefitter">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Core Skills <span style="color:#94a3b8;font-weight:400;">(comma separated)</span></label>
+                            <input type="text" id="w-skills" placeholder="e.g. Plumbing, Carpentry, Electrical, HVAC">
+                        </div>
+                        <div class="form-group">
+                            <label>Hourly Rate <span style="color:#94a3b8;font-weight:400;">(₦ / hour)</span></label>
+                            <input type="number" id="w-rate" placeholder="e.g. 6500">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Work Experience &amp; Bio</label>
+                        <textarea id="w-bio" rows="5" placeholder="Describe your tools, past jobs, service areas, and turnaround times..."></textarea>
+                    </div>
+
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:0.5rem;">
+                        <button class="btn btn-primary" onclick="handleSaveProfile()">Save and Publish Profile</button>
+                        <button class="btn btn-danger-outline" onclick="document.getElementById('delete-modal').style.display='flex'">Delete My Account</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        }
+
+        let backdropController = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            checkResetToken();
+            applyLandingDeepLinks();
+            checkExistingSession();
+        });
+
+        function applyLandingDeepLinks() {
+            const skill = new URLSearchParams(location.search).get('skill');
+            if (skill) {
+                document.getElementById('filter-skill').value = skill;
+            }
+            const m = location.hash.match(/^#register(?:-(worker|client))?$/);
+            if (m && !localStorage.getItem('token')) {
+                switchTab('register');
+                document.getElementById('reg-role').value = m[1] || 'worker';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('toast-visible'), 10);
+            setTimeout(() => {
+                toast.classList.remove('toast-visible');
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        function switchTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('login-form').style.display    = isLogin ? 'block' : 'none';
+            document.getElementById('register-form').style.display = isLogin ? 'none'  : 'block';
+            document.getElementById('tab-login').classList.toggle('active',    isLogin);
+            document.getElementById('tab-register').classList.toggle('active', !isLogin);
+        }
+
+        function checkExistingSession() {
+            const token = localStorage.getItem('token');
+            const role  = localStorage.getItem('role');
+            if (token && role) {
+                if (role === 'worker') {
+                    showScreen('worker-screen');
+                    loadWorkerDashboardData();
+                } else {
+                    showScreen('client-screen');
+                    loadDiscoveryFeed();
+                }
+            } else {
+                showScreen('auth-screen');
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+            const target = document.getElementById(screenId);
+            if (target) target.classList.add('visible');
+            renderNavigation();
+
+            if (backdropController) {
+                if (screenId === 'auth-screen') {
+                    backdropController.start();
+                } else {
+                    backdropController.stop();
+                }
+            }
+        }
+
+        function renderNavigation() {
+            const nav      = document.getElementById('nav-links');
+            const token    = localStorage.getItem('token');
+            const role     = localStorage.getItem('role');
+            const username = localStorage.getItem('username') || 'Account';
+
+            if (token) {
+                nav.innerHTML = `
+                    <div class="nav-buttons-group">
+                        <span class="user-badge">Hi, <strong>${esc(username)}</strong></span>
+                        ${role === 'client' ? `<button class="btn btn-secondary nav-action" onclick="showScreen('client-screen'); loadDiscoveryFeed();">Find Trades</button>` : ''}
+                        ${role === 'worker' ? `<button class="btn btn-secondary nav-action" onclick="showScreen('worker-screen'); loadWorkerDashboardData();">My Profile</button>` : ''}
+                        <button class="btn btn-danger nav-action" onclick="handleLogout()">Logout</button>
+                    </div>
+                `;
+            } else {
+                nav.innerHTML = `<button class="btn btn-secondary" onclick="showScreen('auth-screen')">Login/Join</button>`;
+            }
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('reg-username').value.trim();
+            const email    = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const role     = document.getElementById('reg-role').value;
+
+            if (!username || !email || !password) {
+                return showToast('Please fill in all fields.', 'error');
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return showToast('Please enter a valid email address.', 'error');
+            }
+            if (password.length < 6) {
+                return showToast('Password must be at least 6 characters.', 'error');
+            }
+
+            try {
+                const data = await registerUser(username, email, password, role);
+                if (data.error) return showToast(data.error, 'error');
+                showToast(data.message, 'success');
+                document.getElementById('login-username').value = username;
+                switchTab('login');
+            } catch (err) {
+                showToast('Cannot connect to the server. Please try again.', 'error');
+            }
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (!username || !password) return showToast('Please enter your credentials.', 'error');
+
+            try {
+                const data = await loginUser(username, password);
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('role', data.role);
+                    localStorage.setItem('username', data.username || username);
+                    checkExistingSession();
+                } else {
+                    showToast(data.error || 'Login failed. Check your credentials.', 'error');
+                }
+            } catch (err) {
+                showToast('Connection to server failed. Please try again.', 'error');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.clear();
+            showScreen('auth-screen');
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+        }
+
+        function openForgotModal() {
+            document.getElementById('forgot-modal').style.display = 'flex';
+            document.getElementById('forgot-email').focus();
+        }
+
+        function closeForgotModal() {
+            document.getElementById('forgot-modal').style.display = 'none';
+        }
+
+        async function handleForgotPassword() {
+            const email = document.getElementById('forgot-email').value.trim();
+            if (!email) return showToast('Please enter your email address.', 'error');
+
+            try {
+                const data = await forgotPassword(email);
+                closeForgotModal();
+                showToast(data.message || data.error, data.error ? 'error' : 'success');
+            } catch (err) {
+                showToast('Connection failed. Please try again.', 'error');
+            }
+        }
+
+        function checkResetToken() {
+            const params = new URLSearchParams(window.location.search);
+            const token  = params.get('reset');
+            if (!token) return;
+
+            window._resetToken = token;
+            document.getElementById('reset-modal').style.display = 'flex';
+            window.history.replaceState({}, '', location.pathname);
+        }
+
+        async function handleResetPassword() {
+            const newPassword     = document.getElementById('reset-new-password').value;
+            const confirmPassword = document.getElementById('reset-confirm-password').value;
+
+            if (!newPassword || !confirmPassword) return showToast('Please fill in both password fields.', 'error');
+            if (newPassword.length < 6) return showToast('Password must be at least 6 characters.', 'error');
+            if (newPassword !== confirmPassword) return showToast('Passwords do not match.', 'error');
+
+            try {
+                const data = await resetPassword(window._resetToken, newPassword);
+                if (data.error) return showToast(data.error, 'error');
+                document.getElementById('reset-modal').style.display = 'none';
+                showToast(data.message, 'success');
+                window._resetToken = null;
+            } catch (err) {
+                showToast('Connection failed. Please try again.', 'error');
+            }
+        }
+
+        async function handleDeleteAccount() {
+            const input = document.getElementById('delete-confirm-input').value.trim();
+            if (input !== 'DELETE') {
+                return showToast('Type DELETE exactly to confirm.', 'error');
+            }
+
+            try {
+                const data = await deleteAccountPermanently();
+                if (data.error) return showToast(data.error, 'error');
+                document.getElementById('delete-modal').style.display = 'none';
+                showToast(data.message, 'success');
+                setTimeout(handleLogout, 2000);
+            } catch (err) {
+                showToast('Connection failed. Please try again.', 'error');
+            }
+        }
+
+        async function loadWorkerDashboardData() {
+            try {
+                const data = await getMyProfile();
+                if (data && !data.profileMissing) {
+                    document.getElementById('w-name').value   = data.name  || '';
+                    document.getElementById('w-title').value  = data.title || '';
+                    document.getElementById('w-skills').value = data.skills ? data.skills.join(', ') : '';
+                    document.getElementById('w-rate').value   = data.rate  || '';
+                    document.getElementById('w-bio').value    = data.bio   || '';
+                }
+            } catch (e) {}
+        }
+
+        async function handleSaveProfile() {
+            const profile = {
+                name:   document.getElementById('w-name').value.trim(),
+                title:  document.getElementById('w-title').value.trim(),
+                skills: document.getElementById('w-skills').value.trim(),
+                rate:   document.getElementById('w-rate').value,
+                bio:    document.getElementById('w-bio').value.trim()
+            };
+
+            if (!profile.name || !profile.skills || !profile.rate) {
+                return showToast('Display name, skills, and hourly rate are required.', 'error');
+            }
+
+            try {
+                const data = await saveProfile(profile);
+                if (data.error) return showToast(data.error, 'error');
+                showToast(data.message || 'Profile saved!', 'success');
+            } catch (e) {
+                showToast('Error saving profile. Please try again.', 'error');
+            }
+        }
+
+        async function loadDiscoveryFeed() {
+            const skillQuery = document.getElementById('filter-skill').value;
+            const rateQuery  = document.getElementById('filter-rate').value;
+            const grid       = document.getElementById('worker-grid');
+
+            try {
+                const workers = await getWorkers(skillQuery, rateQuery);
+
+                if (!workers || workers.length === 0) {
+                    grid.innerHTML = `<div class="empty-notice">No tradespeople match your search. Try adjusting the filters.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = workers.map(w => `
+                    <div class="profile-card">
+                        <div class="card-header-main">
+                            <h3>${esc(w.name)}</h3>
+                            <span class="rate-tag">₦${Number(w.rate).toLocaleString()}/hr</span>
+                        </div>
+                        <h4 class="profile-title">${esc(w.title)}</h4>
+                        <p class="profile-bio">${esc(w.bio || 'No work summary provided yet.')}</p>
+                        <div class="skills-wrapper">
+                            ${(w.skills || []).map(skill => `<span class="skill-badge">${esc(skill)}</span>`).join('')}
+                        </div>
+                        <button class="btn btn-primary" onclick="showToast('Booking &amp; dispatch coming in Phase 3!', 'info')">Request Service</button>
+                    </div>
+                `).join('');
+            } catch (e) {
+                grid.innerHTML = `<div class="empty-notice" style="color:#ef4444;">Could not load workers. Please refresh the page.</div>`;
+            }
+        }
+
+        // **REACTIVE GLOBE** - replaces the old cyber-canvas
+        globeController = (function initReactiveGlobe() {
+            const canvas = document.getElementById('globe-canvas');
+            const authScreen = document.getElementById('auth-screen');
+            if (!canvas || !authScreen) return null;
+
+            const ctx = canvas.getContext('2d');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const pointer = { x: -9999, y: -9999, active: false, drag: false, startX: 0, startY: 0, theta: 0, phi: 0 };
+            let nodes = [];
+            let rafId = null;
+            const earthRadius = 150;
+            let rotation = { theta: 0, phi: 0 };
+            const speed = 0.5;
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = authScreen.clientWidth || window.innerWidth;
+                const h = authScreen.clientHeight || window.innerHeight;
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                // Adjust globe size based on screen width
+                const globeSize = Math.min(w, h) * 0.4;
+                earthRadius = globeSize * 0.6;
+            }
+
+            // Simplified country/continent paths using great circles and points
+            function* generateGlobePoints() {
+                // Generate points that form continent-like shapes
+                const count = Math.max(200, Math.min(800, Math.floor((canvas.width * canvas.height) / 40000)));
+                for (let i = 0; i < count; i++) {
+                    const u = Math.random();
+                    const v = Math.random();
+                    const theta = Math.acos(1 - 2 * u);
+                    const phi = Math.PI * 2 * v;
+                    const x = earthRadius * Math.sin(theta) * Math.cos(phi);
+                    const y = earthRadius * Math.cos(theta);
+                    const z = earthRadius * Math.sin(theta) * Math.sin(phi);
+                    // Add some visual "elevation" variation
+                    const r = Math.random() * 0.6 + 0.4;
+                    yield { x: x * r, y: y * r, z: z * r, alpha: Math.random(), speedMult: (Math.random() - 0.5) * 0.3 + 0.8 };
+                }
+            }
+
+            // Draw a single point on the globe
+            function drawGlobePoint(ctx, x, y, z, alpha, color) {
+                // Project 3D point to 2D
+                const d = 1 / (0.001 + Math.abs(z));
+                const sx = canvas.width / 2 + x * d * 50;
+                const sy = canvas.height / 2 - y * d * 50;
+
+                // Skip if too far off screen
+                if (sx < -50 || sx > canvas.width + 50 || sy < -50 || sy > canvas.height + 50) return;
+
+                // Size based on alpha
+                const size = 2 + alpha * 3;
+
+                // Color based on depth (z)
+                const baseColor = color || 'rgba(59, 130, 246,';
+                ctx.fillStyle = baseColor + ` ${(0.3 + 0.7 * (1 - Math.abs(z) / earthRadius)).toFixed(3)}`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, Math.max(1, size), 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const w = authScreen.clientWidth || window.innerWidth;
+                const h = authScreen.clientHeight || window.innerHeight;
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function* generatePoints() {
+                const count = Math.max(100, Math.min(500, Math.floor((canvas.width * canvas.height) / 30000)));
+                for (let i = 0; i < count; i++) {
+                    const u = Math.random();
+                    const v = Math.random();
+                    const theta = Math.acos(1 - 2 * u);
+                    const phi = Math.PI * 2 * v;
+                    const x = earthRadius * Math.sin(theta) * Math.cos(phi);
+                    const y = earthRadius * Math.cos(theta);
+                    const z = earthRadius * Math.sin(theta) * Math.sin(phi);
+                    const r = Math.random() * 0.5 + 0.5;
+                    yield { x: x * r, y: y * r, z: z * r, alpha: Math.random(), speed: (Math.random() - 0.5) * 0.2 + 0.9 };
+                }
+            }
+
+            function projectPoint(p, theta, phi) {
+                // Rotate point around Y axis (theta) then X axis (phi)
+                const x = p.x;
+                const y = p.y;
+                const z = p.z;
+
+                // Rotate around Y
+                const x1 = x * Math.cos(theta) - z * Math.sin(theta);
+                const z1 = x * Math.sin(theta) + z * Math.cos(theta);
+                // Rotate around X
+                const y1 = y * Math.cos(phi) - z1 * Math.sin(phi);
+                const z2 = y * Math.sin(phi) + z1 * Math.cos(phi);
+
+                // Perspective project
+                const d = 1 / (0.01 + Math.abs(z2));
+                const sx = canvas.width / 2 + x1 * d * 60;
+                const sy = canvas.height / 2 - y1 * d * 60;
+
+                return { sx, sy, z: z2, d };
+            }
+
+            function drawGlobe(ctx, points, theta, phi) {
+                ctx.fillStyle = 'rgba(10, 10, 20, 0.8)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Draw grid lines (parallels and meridians)
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = 0.5;
+
+                // Draw parallels (latitude lines)
+                for (let lat = -80; lat <= 80; lat += 20) {
+                    const latRad = lat * Math.PI / 180;
+                    ctx.beginPath();
+                    for (let i = 0; i < points.length; i++) {
+                        const p = projectPoint(points[i], theta, phi);
+                        if (i === 0) ctx.moveTo(p.sx, p.sy);
+                        else ctx.lineTo(p.sx, p.sy);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+
+                // Draw meridians (longitude lines)
+                for (let lon = -180; lon <= 180; lon += 30) {
+                    const lonRad = lon * Math.PI / 180;
+                    ctx.beginPath();
+                    for (let i = 0; i < points.length; i++) {
+                        // Adjust point's phi based on longitude
+                        const p = { x: points[i].x * Math.cos(lonRad) - points[i].z * Math.sin(lonRad),
+                                    y: points[i].y,
+                                    z: points[i].x * Math.sin(lonRad) + points[i].z * Math.cos(lonRad) };
+                        const d = 1 / (0.01 + Math.abs(p.z));
+                        const sx = canvas.width / 2 + p.x * d * 60;
+                        const sy = canvas.height / 2 - p.y * d * 60;
+                        if (i === 0) ctx.moveTo(sx, sy);
+                        else ctx.lineTo(sx, sy);
+                    }
+                    ctx.stroke();
+                }
+
+                // Draw points
+                for (let i = 0; i < points.length; i++) {
+                    const p = projectPoint(points[i], theta, phi);
+                    const alpha = points[i].alpha;
+                    const size = 1 + alpha * 2;
+                    ctx.fillStyle = `rgba(59, 130, 246, ${(0.3 + 0.7 * alpha).toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(p.sx, p.sy, Math.max(1, size), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Draw connections between nearby points
+                const maxDist = 80;
+                for (let i = 0; i < points.length; i++) {
+                    for (let j = i + 1; j < points.length; j++) {
+                        const pi = projectPoint(points[i], theta, phi);
+                        const pj = projectPoint(points[j], theta, phi);
+                        const dx = pi.sx - pj.sx;
+                        const dy = pi.sy - pj.sy;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < maxDist) {
+                            const alpha = (1 - dist / maxDist) * 0.15;
+                            ctx.strokeStyle = `rgba(59, 130, 246, ${alpha.toFixed(3)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(pi.sx, pi.sy);
+                            ctx.lineTo(pj.sx, pj.sy);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function start() {
+                resize();
+                if (rafId) cancelAnimationFrame(rafId);
+                animate();
+            }
+
+            function stop() {
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            }
+
+            function animate() {
+                const points = generatePoints();
+                let theta = rotation.theta;
+                let phi = rotation.phi;
+
+                // Handle pointer drag
+                if (pointer.drag) {
+                    theta -= (pointer.drag.x - pointer.x) * 0.01;
+                    phi += (pointer.drag.y - pointer.y) * 0.01;
+                    pointer.drag.x = pointer.x;
+                    pointer.drag.y = pointer.y;
+                }
+
+                theta += speed * 0.01;
+                phi += speed * 0.005 * 0.5;
+
+                rotation.theta = theta;
+                rotation.phi = phi;
+
+                drawGlobe(ctx, points, theta, phi);
+                rotation.theta = theta;
+                rotation.phi = phi;
+
+                if (!reducedMotion) {
+                    rafId = requestAnimationFrame(animate);
+                } else {
+                    // Still render once even with reduced motion
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            function onPointerMove(e) {
+                if (!authScreen.classList.contains('visible')) return;
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                pointer.active = true;
+            }
+
+            function onPointerDown(e) {
+                if (!authScreen.classList.contains('visible')) return;
+                pointer.drag = true;
+                pointer.startX = e.clientX;
+                pointer.startY = e.clientY;
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+            }
+
+            function onPointerUp() {
+                pointer.drag = false;
+            }
+
+            window.addEventListener('resize', () => {
+                if (authScreen.classList.contains('visible')) resize();
+            }, { passive: true });
+
+            window.addEventListener('pointermove', onPointerMove, { passive: true });
+            window.addEventListener('pointerdown', onPointerDown, { passive: true });
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    stop();
+                } else if (authScreen.classList.contains('visible') && !reducedMotion) {
+                    start();
+                }
+            });
+
+            if (authScreen.classList.contains('visible')) {
+                start();
+            }
+
+            return { start, stop };
+        })();
+    </script>
+</body>
+</html>
