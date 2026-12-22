@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <script>if(/[?&]reset=/.test(location.search))location.replace('app.html'+location.search)</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go-Work — Skilled Trades & Local Talent Across Nigeria</title>
+    <meta name="description" content="Find verified plumbers, carpenters, electricians, welders, and artisans across Nigeria. Transparent ₦/hr rates. No middlemen.">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%232563eb'/><stop offset='100%' stop-color='%2306b6d4'/></linearGradient></defs><rect width='100' height='100' rx='20' fill='url(%23g)'/><path d='M30 50L45 65 70 35' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Modals -->
+    <div id="forgot-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="forgot-title">
+        <div class="modal-box">
+            <header class="modal-header">
+                <h2 id="forgot-title" class="modal-title">Reset your password</h2>
+                <button class="modal-close" onclick="Modal.close('forgot-modal')" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </header>
+            <div class="modal-body">
+                <p style="color:var(--color-text-secondary);margin-bottom:var(--space-6);font-size:var(--text-sm);">Enter your email and we'll send a secure reset link.</p>
+                <form>
+                    <div class="form-group">
+                        <label class="form-label" for="forgot-email">Email address</label>
+                        <input type="email" id="forgot-email" class="form-input" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="reset-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+        <div class="modal-box">
+            <header class="modal-header">
+                <h2 id="reset-title" class="modal-title">Set a new password</h2>
+            </header>
+            <div class="modal-body">
+                <p style="color:var(--color-text-secondary);margin-bottom:var(--space-6);font-size:var(--text-sm);">Choose a strong password (min 6 characters).</p>
+                <form>
+                    <div class="form-group">
+                        <label class="form-label" for="reset-new-password">New password</label>
+                        <input type="password" id="reset-new-password" class="form-input" placeholder="New password" autocomplete="new-password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reset-confirm-password">Confirm password</label>
+                        <input type="password" id="reset-confirm-password" class="form-input" placeholder="Confirm password" autocomplete="new-password" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block mt-4">Update Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="delete-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <div class="modal-box">
+            <header class="modal-header">
+                <h2 id="delete-title" class="modal-title" style="color:var(--color-danger);">Delete your account</h2>
+                <button class="modal-close" onclick="Modal.close('delete-modal')" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </header>
+            <div class="modal-body">
+                <p style="color:var(--color-text-secondary);margin-bottom:var(--space-6);font-size:var(--text-sm);">This will permanently erase your account, profile, and all data. <strong>This cannot be undone.</strong></p>
+                <div class="form-group">
+                    <label class="form-label" for="delete-confirm-input">Type <strong>DELETE</strong> to confirm</label>
+                    <input type="text" id="delete-confirm-input" class="form-input" placeholder="DELETE" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" onclick="Modal.close('delete-modal')">Cancel</button>
+                <button class="btn btn-danger" onclick="Auth.handleDeleteAccount()">Yes, delete my account</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer-overlay" class="mobile-drawer-overlay" onclick="MobileNav.close()"></div>
+    <aside id="mobile-drawer" class="mobile-drawer" role="navigation" aria-label="Mobile menu">
+        <header class="mobile-drawer-header">
+            <div class="logo">
+                <div class="logo-mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">Go-Work</span>
+                    <span class="logo-tagline">Trades Marketplace</span>
+                </div>
+            </div>
+            <button class="modal-close" onclick="MobileNav.close()" aria-label="Close menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </header>
+        <nav class="mobile-drawer-nav" id="mobile-drawer-nav">
+            <!-- Rendered by Auth.renderNavigation() -->
+        </nav>
+    </aside>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="header-inner">
+            <a href="#top" class="logo" aria-label="Go-Work Home">
+                <div class="logo-mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">Go-Work</span>
+                    <span class="logo-tagline">Trades Network · Abuja · Lagos · Nationwide</span>
+                </div>
+            </a>
+
+            <nav class="nav-desktop" id="nav-links" role="navigation" aria-label="Main navigation">
+                <!-- Rendered by Auth.renderNavigation() -->
+            </nav>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" aria-label="Switch to dark mode" title="Toggle theme">
+                    <svg class="theme-toggle-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg class="theme-toggle-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                </button>
+
+                <a href="app.html#login" class="btn btn-ghost hidden sm:inline-flex">Log In</a>
+                <a href="app.html#register" class="btn btn-primary hidden sm:inline-flex">Join Network</a>
+
+                <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO WITH REACTIVE WORLD GLOBE -->
+    <section id="top" class="hero reveal-on-scroll">
+        <div class="hero-bg" aria-hidden="true">
+            <canvas id="motion-bg" class="hero-bg-canvas"></canvas>
+            <div class="hero-orb hero-orb-1"></div>
+            <div class="hero-orb hero-orb-2"></div>
+            <div class="hero-orb hero-orb-3"></div>
+        </div>
+
+        <div class="container hero-content">
+            <div class="grid lg:grid-cols-12 gap-10 xl:gap-14 items-center">
+                <div class="lg:col-span-7 stagger">
+                    <div class="hero-badge">
+                        <span class="hero-badge-dot"></span>
+                        <span>Plumbing · Carpentry · Electrical · Welding · AC/HVAC · Transparent ₦/hr rates</span>
+                    </div>
+
+                    <h1 class="hero-title hero-title-gradient">
+                        Book Reliable Tradespeople Across Nigeria
+                    </h1>
+
+                    <p class="hero-description">
+                        Find verified plumbers, carpenters, electricians, welders, masons, and generator technicians with clear
+                        <span style="font-family:var(--font-mono);color:var(--color-primary);font-weight:600;">₦/hr</span> rates—no middleman runaround.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="app.html#register-client" class="btn btn-primary btn-lg">
+                            Hire a Tradesperson
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </a>
+                        <a href="app.html#register-worker" class="btn btn-secondary btn-lg">Register as a Worker</a>
+                    </div>
+                </div>
+
+                <!-- REACTIVE WORLD GLOBE CARD -->
+                <div class="lg:col-span-5 hero-globe-card reveal-on-scroll" style="transition-delay: 100ms;">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-4 flex-wrap gap-2">
+                        <span>GLOBAL TRADE NETWORK</span>
+                        <span id="globe-badge" class="text-cyan-300">ALL TRADES</span>
+                    </div>
+                    <div class="globe-container" role="img" aria-label="Interactive 3D world globe showing Go-Work trade coverage">
+                        <canvas id="world-globe" class="globe-canvas"></canvas>
+                    </div>
+                    <div class="globe-controls">
+                        <div class="globe-search">
+                            <svg class="globe-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                            <input type="text" id="globe-search-input" class="globe-search-input" placeholder="Search location or trade (e.g. Abuja, plumbing)..." aria-label="Filter globe by location or trade">
+                        </div>
+                    </div>
+                    <p id="api-line" class="font-mono text-[11px] text-slate-400 mt-3 break-all" aria-live="polite">Connecting to live directory…</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE TRADES DIRECTORY -->
+    <section id="marketplace" class="section reveal-on-scroll" style="background:var(--color-bg);">
+        <div class="container">
+            <header class="section-header stagger">
+                <span class="section-badge">Live Directory Preview</span>
+                <h2 class="section-title">Available Artisans & Technicians</h2>
+                <p class="section-description">Filter by trade or maximum Naira hourly rate. Live profiles from our backend load automatically.</p>
+            </header>
+
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 mb-8 filter-bar stagger">
+                <div class="filter-group">
+                    <label class="filter-label" for="skill-search">SEARCH TRADE OR SERVICE</label>
+                    <div class="filter-input-wrapper">
+                        <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                        <input type="text" id="skill-search" class="filter-input" placeholder="e.g. Plumbing, Carpentry, Wiring, Welding, AC Repair..." aria-label="Search by trade or skill">
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="filter-label" for="rate-slider">MAX HOURLY RATE</label>
+                        <span id="rate-display" class="rate-display">Any rate</span>
+                    </div>
+                    <div class="rate-slider-wrapper">
+                        <input type="range" id="rate-slider" min="3000" max="25000" step="500" value="25000" class="rate-slider" aria-label="Maximum hourly rate in Naira">
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <button id="reset-filters-btn" class="btn btn-secondary w-full md:w-auto">Reset Filters</button>
+                </div>
+            </div>
+
+            <div id="talent-grid" class="talent-grid stagger" role="list" aria-label="Available tradespeople"></div>
+            <div id="talent-empty" class="empty-state hidden" role="status">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+                <h3 class="empty-state-title">No tradespeople match your filters</h3>
+                <p class="empty-state-description">Try adjusting the trade search or increasing the maximum rate.</p>
+            </div>
+
+            <div class="text-center mt-8 stagger">
+                <a href="app.html#login" class="btn btn-primary btn-lg">Open Full Directory in App</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS & TRUST -->
+    <section id="architecture" class="section reveal-on-scroll">
+        <div id="security" class="container">
+            <header class="section-header stagger">
+                <span class="section-badge">Platform Standards</span>
+                <h2 class="section-title">Built for Everyday Jobs</h2>
+            </header>
+
+            <div class="feature-grid stagger">
+                <article class="feature-card card glass-hover">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </div>
+                    <h3 class="feature-title">Verified Accounts</h3>
+                    <p class="feature-description">JWT-authenticated sessions and email password recovery keep every worker and client account protected.</p>
+                </article>
+                <article class="feature-card card glass-hover">
+                    <div class="feature-icon" style="background:var(--color-secondary-light);color:var(--color-secondary);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <h3 class="feature-title">Upfront ₦/hr Rates</h3>
+                    <p class="feature-description">Compare hourly rates in Naira before you even request a site visit or repair quote.</p>
+                </article>
+                <article class="feature-card card glass-hover">
+                    <div class="feature-icon" style="background:var(--color-success-soft);color:var(--color-success);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <h3 class="feature-title">Trade & Skill Search</h3>
+                    <p class="feature-description">Filter immediately by exact trade—pipefitting, furniture making, inverter wiring, masonry, or welding.</p>
+                </article>
+                <article class="feature-card card glass-hover">
+                    <div class="feature-icon" style="background:rgba(139,92,246,0.15);color:#8b5cf6;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <h3 class="feature-title">Owner-Controlled Profiles</h3>
+                    <p class="feature-description">Workers manage their own bio, skills, rates, and permanent account deletion anytime.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- DUAL TRACK -->
+    <section id="how-it-works" class="section reveal-on-scroll">
+        <div class="container">
+            <header class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10 stagger">
+                <div>
+                    <span class="section-badge">Workflow</span>
+                    <h2 class="section-title" style="margin-top:var(--space-4);">Simple for Homes, Estates & Artisans</h2>
+                </div>
+                <div class="track-tabs self-start stagger">
+                    <button id="toggle-clients" class="track-tab active" onclick="TrackTabs.switch('clients')">Hiring (Clients)</button>
+                    <button id="toggle-freelancers" class="track-tab" onclick="TrackTabs.switch('freelancers')">Working (Trades)</button>
+                </div>
+            </header>
+
+            <div id="track-clients" class="track-panel active track-grid stagger">
+                <article class="card track-step glass-hover">
+                    <span class="track-step-number">01 / SIGN UP</span>
+                    <h3 class="track-step-title">Create a Client Account</h3>
+                    <p class="track-step-description">Open the app and register as a client in seconds. Verify your email and start browsing immediately.</p>
+                </article>
+                <article class="card track-step glass-hover" style="border-top-color:var(--color-secondary);">
+                    <span class="track-step-number">02 / FILTER</span>
+                    <h3 class="track-step-title">Match Trade & Budget</h3>
+                    <p class="track-step-description">Narrow down plumbers, carpenters, or electricians within your ₦/hr ceiling. See real profiles, real rates.</p>
+                </article>
+                <article class="card track-step glass-hover" style="border-top-color:var(--color-success);">
+                    <span class="track-step-number">03 / SHORTLIST</span>
+                    <h3 class="track-step-title">Review Experience</h3>
+                    <p class="track-step-description">Inspect bios, past trade focus, and service areas before booking. Contact directly through the platform.</p>
+                </article>
+            </div>
+
+            <div id="track-freelancers" class="track-panel track-grid stagger">
+                <article class="card track-step glass-hover" style="border-top-color:var(--color-secondary);">
+                    <span class="track-step-number">01 / JOIN</span>
+                    <h3 class="track-step-title">Create a Worker Account</h3>
+                    <p class="track-step-description">Sign up as a freelancer to unlock your profile dashboard. Choose your trade and get verified.</p>
+                </article>
+                <article class="card track-step glass-hover">
+                    <span class="track-step-number">02 / PUBLISH</span>
+                    <h3 class="track-step-title">List Your Trade & Rate</h3>
+                    <p class="track-step-description">Add your name, specialty, skills, bio, and hourly Naira rate. Update anytime from your dashboard.</p>
+                </article>
+                <article class="card track-step glass-hover" style="border-top-color:var(--color-success);">
+                    <span class="track-step-number">03 / GET FOUND</span>
+                    <h3 class="track-step-title">Appear in Search</h3>
+                    <p class="track-step-description">Stay visible whenever homeowners or facility managers filter your trade. Get hired directly.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="section reveal-on-scroll" style="background:var(--color-bg);">
+        <div class="container">
+            <div class="rounded-3xl p-8 sm:p-14 lg:p-20 text-center relative overflow-hidden glass-strong" style="background:linear-gradient(135deg, rgba(37,99,235,0.15) 0%, rgba(6,182,212,0.1) 100%);border-color:rgba(59,130,246,0.3);">
+                <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">
+                    Ready to hire or list your trade?
+                </h2>
+                <p class="text-slate-300 mt-4 max-w-2xl mx-auto text-base sm:text-lg">
+                    Jump straight into Go-Work to browse artisans or publish your profile. Free to join, transparent rates.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mt-8">
+                    <a href="app.html#register" class="btn btn-primary btn-xl">Launch Go-Work App</a>
+                    <a href="app.html#login" class="btn btn-secondary btn-xl">Log In</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer reveal-on-scroll" role="contentinfo">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">Go-Work</span>
+                <span class="footer-badge">
+                    <span class="footer-badge-dot"></span>
+                    Made in Nigeria
+                </span>
+            </div>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="#marketplace" class="footer-link">Trades</a>
+                <a href="#architecture" class="footer-link">How It Works</a>
+                <a href="#security" class="footer-link">Trust & Safety</a>
+                <a href="app.html#login" class="footer-link">Log In</a>
+                <a href="app.html#register" class="footer-link">Join Network</a>
+            </nav>
+            <p class="footer-copyright">&copy; 2026 Go-Work Nigeria.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+</body>
+</html>

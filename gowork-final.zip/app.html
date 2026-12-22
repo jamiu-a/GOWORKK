@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Go-Work | Trades & Talent Marketplace</title>
+    <meta name="theme-color" content="#2563eb">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Modals -->
+    <div id="forgot-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="forgot-title">
+        <div class="modal-box">
+            <header class="modal-header">
+                <h2 id="forgot-title" class="modal-title">Reset your password</h2>
+                <button class="modal-close" onclick="Modal.close('forgot-modal')" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </header>
+            <div class="modal-body">
+                <p style="color:var(--color-text-secondary);margin-bottom:var(--space-6);font-size:var(--text-sm);">Enter your email and we'll send a secure reset link.</p>
+                <form>
+                    <div class="form-group">
+                        <label class="form-label" for="forgot-email">Email address</label>
+                        <input type="email" id="forgot-email" class="form-input" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="reset-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+        <div class="modal-box">
+            <header class="modal-header">
+                <h2 id="reset-title" class="modal-title">Set a new password</h2>
+            </header>
+            <div class="modal-body">
+                <p style="color:var(--color-text-secondary);margin-bottom:var(--space-6);font-size:var(--text-sm);">Choose a strong password (min 6 characters).</p>
+                <form>
+                    <div class="form-group">
+                        <label class="form-label" for="reset-new-password">New password</label>
+                        <input type="password" id="reset-new-password" class="form-input" placeholder="New password" autocomplete="new-password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reset-confirm-password">Confirm password</label>
+                        <input type="password" id="reset-confirm-password" class="form-input" placeholder="Confirm password" autocomplete="new-password" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block mt-4">Update Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="delete-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+        <div class="modal-box">
+            <header class="modal-header">
+                <h2 id="delete-title" class="modal-title" style="color:var(--color-danger);">Delete your account</h2>
+                <button class="modal-close" onclick="Modal.close('delete-modal')" aria-label="Close">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </header>
+            <div class="modal-body">
+                <p style="color:var(--color-text-secondary);margin-bottom:var(--space-6);font-size:var(--text-sm);">This will permanently erase your account, profile, and all data. <strong>This cannot be undone.</strong></p>
+                <div class="form-group">
+                    <label class="form-label" for="delete-confirm-input">Type <strong>DELETE</strong> to confirm</label>
+                    <input type="text" id="delete-confirm-input" class="form-input" placeholder="DELETE" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" onclick="Modal.close('delete-modal')">Cancel</button>
+                <button class="btn btn-danger" onclick="Auth.handleDeleteAccount()">Yes, delete my account</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="header-inner">
+            <a href="index.html" class="logo" aria-label="Go-Work Home">
+                <div class="logo-mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">Go-Work</span>
+                    <span class="logo-tagline">Trades Marketplace</span>
+                </div>
+            </a>
+
+            <nav id="nav-links" class="nav-desktop" role="navigation" aria-label="App navigation">
+                <!-- Rendered by Auth.renderNavigation() -->
+            </nav>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" aria-label="Switch theme" title="Toggle theme">
+                    <svg class="theme-toggle-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg class="theme-toggle-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                </button>
+
+                <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer-overlay" class="mobile-drawer-overlay" onclick="MobileNav.close()"></div>
+    <aside id="mobile-drawer" class="mobile-drawer" role="navigation" aria-label="Mobile menu">
+        <header class="mobile-drawer-header">
+            <div class="logo">
+                <div class="logo-mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-name">Go-Work</span>
+                    <span class="logo-tagline">Trades Marketplace</span>
+                </div>
+            </div>
+            <button class="modal-close" onclick="MobileNav.close()" aria-label="Close menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </header>
+        <nav class="mobile-drawer-nav" id="mobile-drawer-nav">
+            <!-- Rendered by Auth.renderNavigation() -->
+        </nav>
+    </aside>
+
+    <main id="main-content" role="main">
+
+        <!-- AUTH SCREEN -->
+        <section id="auth-screen" class="screen visible auth-screen reveal-on-scroll">
+            <div class="auth-bg" aria-hidden="true">
+                <canvas id="auth-globe-canvas" class="globe-canvas"></canvas>
+            </div>
+
+            <div class="auth-card card glass-strong stagger">
+                <header class="auth-header">
+                    <div class="auth-logo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h1 class="auth-title">Welcome to Go-Work</h1>
+                    <p class="auth-subtitle">Connect with verified tradespeople across Nigeria. Transparent rates, no middlemen.</p>
+                </header>
+
+                <div class="auth-tabs" role="tablist" aria-label="Authentication">
+                    <button id="tab-login" class="auth-tab active" role="tab" aria-selected="true" data-tab="login" onclick="Auth.switchTab('login')">Log In</button>
+                    <button id="tab-register" class="auth-tab" role="tab" aria-selected="false" data-tab="register" onclick="Auth.switchTab('register')">Create Account</button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div id="login-form" class="auth-form active" role="tabpanel" aria-labelledby="tab-login">
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label" for="login-username">Username or Email</label>
+                            <input type="text" id="login-username" class="form-input" placeholder="Enter username or email" autocomplete="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="login-password">Password</label>
+                            <input type="password" id="login-password" class="form-input" placeholder="Enter password" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">Log In</button>
+                    </form>
+                    <p class="auth-footer">
+                        <a href="#" class="auth-link" onclick="Modal.open('forgot-modal')">Forgot your password?</a>
+                    </p>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div id="register-form" class="auth-form" role="tabpanel" aria-labelledby="tab-register" hidden>
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label" for="reg-username">Username</label>
+                            <input type="text" id="reg-username" class="form-input" placeholder="Choose a username" autocomplete="username" required minlength="3" maxlength="30">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="reg-email">Email address</label>
+                            <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" autocomplete="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="reg-password">Password <span style="font-weight:400;color:var(--color-text-muted);">(min. 6 characters)</span></label>
+                            <input type="password" id="reg-password" class="form-input" placeholder="Create a password" autocomplete="new-password" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="reg-role">Account Type</label>
+                            <select id="reg-role" class="form-select" required>
+                                <option value="worker">Tradesperson / Worker — I'm looking for jobs</option>
+                                <option value="client">Client — I'm looking to hire</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">Create Account</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLIENT SCREEN (Marketplace) -->
+        <section id="client-screen" class="screen">
+            <div class="container" style="padding-top:80px;padding-bottom:var(--space-16);">
+                <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 stagger">
+                    <div>
+                        <h1 class="text-3xl font-extrabold" style="color:var(--color-text);">Find Local Tradespeople</h1>
+                        <p class="text-slate-400 mt-1" style="color:var(--color-text-secondary);">Search by trade, location, or maximum hourly rate</p>
+                    </div>
+                </header>
+
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 mb-8 filter-bar stagger">
+                    <div class="filter-group" style="grid-column: 1 / -1;">
+                        <label class="filter-label" for="filter-skill">SEARCH TRADE OR SERVICE</label>
+                        <div class="filter-input-wrapper">
+                            <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                            <input type="text" id="filter-skill" class="filter-input" placeholder="e.g. Plumbing, Carpentry, Wiring, Welding, AC Repair..." aria-label="Search by trade or skill">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label" for="filter-location">LOCATION</label>
+                        <div class="filter-input-wrapper">
+                            <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <input type="text" id="filter-location" class="filter-input" placeholder="e.g. Abuja, Gwarinpa, Lagos..." aria-label="Search by location">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="filter-label" for="filter-rate">MAX HOURLY RATE</label>
+                            <span id="filter-rate-display" class="rate-display">Any rate</span>
+                        </div>
+                        <div class="rate-slider-wrapper">
+                            <input type="range" id="filter-rate" min="3000" max="25000" step="500" value="25000" class="rate-slider" aria-label="Maximum hourly rate in Naira">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <button id="reset-client-filters" class="btn btn-secondary w-full md:w-auto">Reset</button>
+                    </div>
+                </div>
+
+                <div id="worker-grid" class="talent-grid stagger" role="list" aria-label="Available tradespeople"></div>
+                <div id="worker-empty" class="empty-state hidden" role="status">
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    <h3 class="empty-state-title">No tradespeople match your search</h3>
+                    <p class="empty-state-description">Try adjusting the filters or search for a different trade.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORKER SCREEN (Dashboard) -->
+        <section id="worker-screen" class="screen">
+            <div class="container dashboard" style="padding-top:80px;padding-bottom:var(--space-16);">
+                <header class="dashboard-header stagger">
+                    <div>
+                        <h1 class="dashboard-title">Your Trade Profile</h1>
+                        <p class="dashboard-subtitle">Keep your specialty, skills, and hourly rate up to date to get hired.</p>
+                    </div>
+                </header>
+
+                <form id="profile-form" class="card glass-hover stagger">
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="w-name">Full Display Name</label>
+                                <input type="text" id="w-name" class="form-input" placeholder="e.g. Sadiq Abdullahi" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="w-title">Trade / Specialty Title</label>
+                                <input type="text" id="w-title" class="form-input" placeholder="e.g. Master Plumber & Pipefitter" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="w-skills">Core Skills <span style="font-weight:400;color:var(--color-text-muted);">(comma separated)</span></label>
+                                <input type="text" id="w-skills" class="form-input" placeholder="e.g. Plumbing, PPR Piping, Drainage, Borehole" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="w-rate">Hourly Rate <span style="font-weight:400;color:var(--color-text-muted);">(₦ / hour)</span></label>
+                                <input type="number" id="w-rate" class="form-input" placeholder="e.g. 6500" min="1000" max="50000" step="500" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="w-bio">Work Experience & Bio</label>
+                            <textarea id="w-bio" class="form-textarea" placeholder="Describe your tools, past jobs, service areas, certifications, and typical turnaround times..." required></textarea>
+                        </div>
+                    </div>
+                    <footer class="card-footer form-actions">
+                        <button type="button" class="btn btn-danger-outline" onclick="Modal.open('delete-modal')">Delete My Account</button>
+                        <button type="submit" class="btn btn-primary btn-lg">Save and Publish Profile</button>
+                    </footer>
+                </form>
+
+                <!-- Profile Preview Card -->
+                <div class="card glass-hover mt-8 stagger" id="profile-preview" style="display:none;">
+                    <div class="card-header">
+                        <h2 class="text-xl font-bold" style="color:var(--color-text);">Profile Preview</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="flex items-start gap-4">
+                            <div class="w-20 h-20 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center text-white font-bold text-2xl flex-shrink-0" id="preview-avatar"></div>
+                            <div class="flex-1">
+                                <h3 class="text-xl font-bold" style="color:var(--color-text);" id="preview-name"></h3>
+                                <p class="text-cyan-300 font-medium mt-1" id="preview-title"></p>
+                                <p class="text-slate-400 mt-2 text-sm" id="preview-bio"></p>
+                                <div class="flex flex-wrap gap-2 mt-3" id="preview-skills"></div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-mono text-lg font-bold text-emerald-400" id="preview-rate"></div>
+                                <div class="text-xs text-slate-400">/hr</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // App-specific initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            // Live preview for worker profile form
+            const previewFields = ['w-name', 'w-title', 'w-skills', 'w-rate', 'w-bio'];
+            previewFields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', updateProfilePreview);
+            });
+
+            function updateProfilePreview() {
+                const name = $('#w-name')?.value || '';
+                const title = $('#w-title')?.value || '';
+                const skills = $('#w-skills')?.value || '';
+                const rate = $('#w-rate')?.value || '';
+                const bio = $('#w-bio')?.value || '';
+
+                if (name || title || skills || rate || bio) {
+                    $('#profile-preview').style.display = 'block';
+                    $('#preview-name').textContent = name || 'Your Name';
+                    $('#preview-title').textContent = title || 'Your Trade Title';
+                    $('#preview-bio').textContent = bio || 'Your bio will appear here...';
+                    $('#preview-rate').textContent = rate ? '₦' + Number(rate).toLocaleString() : '₦0';
+                    $('#preview-avatar').textContent = (name.charAt(0) || 'U').toUpperCase();
+                    $('#preview-skills').innerHTML = skills.split(',').filter(s => s.trim()).slice(0, 5).map(s =>
+                        `<span class="skill-tag">${esc(s.trim())}</span>`
+                    ).join('') || '<span class="skill-tag" style="opacity:0.5;">Add skills</span>';
+                } else {
+                    $('#profile-preview').style.display = 'none';
+                }
+            }
+
+            // Client filter handlers
+            $('#filter-skill')?.addEventListener('input', () => window.renderTalent?.());
+            $('#filter-location')?.addEventListener('input', () => window.renderTalent?.());
+            $('#filter-rate')?.addEventListener('input', () => window.renderTalent?.());
+            $('#reset-client-filters')?.addEventListener('click', () => {
+                $('#filter-skill').value = '';
+                $('#filter-location').value = '';
+                $('#filter-rate').value = $('#filter-rate').max;
+                window.renderTalent?.();
+            });
+
+            // Override renderTalent for client screen
+            window.renderTalent = function() {
+                const skillSearch = $('#filter-skill');
+                const locationSearch = $('#filter-location');
+                const rateSlider = $('#filter-rate');
+                const rateDisplay = $('#filter-rate-display');
+                const talentGrid = $('#worker-grid');
+                const talentEmpty = $('#worker-empty');
+
+                const q = skillSearch?.value?.trim()?.toLowerCase() || '';
+                const loc = locationSearch?.value?.trim()?.toLowerCase() || '';
+                const maxRate = Number(rateSlider?.value) || 25000;
+                const sliderMax = Number(rateSlider?.max) || 25000;
+                if (rateDisplay) rateDisplay.textContent = maxRate >= sliderMax ? 'Any rate' : `Up to ₦${maxRate.toLocaleString()}/hr`;
+
+                const list = Array.isArray(Marketplace.talent) ? Marketplace.talent : Marketplace.getFallbackTalent();
+                const filtered = list.filter(w => {
+                    const rate = Number(w.rate) || 0;
+                    const matchesRate = maxRate >= sliderMax || rate <= maxRate;
+                    const hay = `${w.name || ''} ${w.title || ''} ${w.bio || ''} ${(w.skills || []).join(' ')}`.toLowerCase();
+                    return matchesRate && (!q || hay.includes(q)) && (!loc || hay.includes(loc));
+                });
+
+                if (!filtered.length) {
+                    talentGrid && (talentGrid.innerHTML = '');
+                    talentEmpty?.classList.remove('hidden');
+                    return;
+                }
+                talentEmpty?.classList.add('hidden');
+                if (talentGrid) talentGrid.innerHTML = filtered.map(w => Marketplace.renderCard(w, q)).join('');
+            };
+        });
+    </script>
+</body>
+</html>
