@@ -35,7 +35,7 @@ transporter.verify((err, success) => {
   else console.log('✅  Email transporter ready');
 });
 
-// ─── Database Schemas ─────────────────────────────────
+// ─── Database Schemas ─────────────────────────────
 const UserSchema = new mongoose.Schema({
     username:    { type: String, required: true, unique: true, trim: true, minlength: 3, maxlength: 30 },
     email:       { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -43,7 +43,7 @@ const UserSchema = new mongoose.Schema({
     role:        { type: String, enum: ['worker', 'client'], required: true },
     resetToken:  { type: String, default: null },
     resetExpiry: { type: Date,   default: null },
-    createdAt:   { type: Date,   default: Date.now },
+    createdAt:   { type: Date,   default: now },
     lastLogin:   { type: Date }
 });
 
@@ -76,7 +76,7 @@ const User   = mongoose.model('User',   UserSchema);
 const Worker = mongoose.model('Worker', WorkerSchema);
 const Client = mongoose.model('Client', ClientSchema);
 
-// ─── Auth Middleware ──────────────────────────────────
+// ─── Auth Middleware ──────────────────────────────
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -539,8 +539,7 @@ app.post('/api/negotiate', authenticateToken, async (req, res) => {
             return res.status(404).json({ error: 'Worker or client not found.' });
         }
 
-        // Create negotiation record (we'll store it in a simple collection)
-        // For now, we'll just return the negotiation details
+        // Create negotiation record
         const negotiation = {
             workerId,
             clientId,

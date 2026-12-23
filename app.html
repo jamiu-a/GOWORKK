@@ -676,7 +676,7 @@
             }, { passive: true });
 
             window.addEventListener('pointermove', onPointerMove, { passive: true });
-            window.addEventListener('pointerdown', onPointerDown, { passive: true });
+            window.addEventEventListener('pointerdown', onPointerDown, { passive: true });
             window.addEventListener('pointerup', onPointerUp);
             window.addEventListener('visibilitychange', () => {
                 if (document.hidden) {

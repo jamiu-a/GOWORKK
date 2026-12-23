@@ -1,85 +1,113 @@
+/**
+ * Go-Work API Client
+ * Handles all communication with the Go-Work backend
+ */
+
 const API_BASE = 'https://gowork-backend-jb8p.onrender.com/api';
 
-function getAuthHeaders() {
+// Helper to get auth header
+function getAuthHeader() {
     const token = localStorage.getItem('token');
-    return {
-        'Content-Type': 'application/json',
-        'Authorization': token ? `Bearer ${token}` : ''
+    return token ? { 'Authorization': `Bearer ${token}` } : {};
+}
+
+// Generic fetch wrapper with error handling
+async function fetchAPI(endpoint, options = {}) {
+    const url = `${API_BASE}${endpoint}`;
+    const config = {
+        headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeader(),
+            ...options.headers
+        },
+        ...options
     };
-}
 
-async function registerUser(username, email, password, role) {
-    const res = await fetch(`${API_BASE}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, email, password, role })
-    });
-    return res.json();
-}
-
-async function loginUser(username, password) {
-    const res = await fetch(`${API_BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-    });
-    const data = await res.json();
-    if (data.token) {
-        localStorage.setItem('token',    data.token);
-        localStorage.setItem('role',     data.role);
-        localStorage.setItem('username', data.username);
-        localStorage.setItem('email',    data.email || '');
+    if (config.body && typeof config.body === 'object') {
+        config.body = JSON.stringify(config.body);
     }
-    return data;
+
+    try {
+        const response = await fetch(url, config);
+        const data = await response.json();
+
+        if (!response.ok) {
+            return { error: data.error || `Request failed with status ${response.status}` };
+        }
+
+        return data;
+    } catch (error) {
+        console.error('API Error:', error);
+        return { error: 'Network error. Please check your connection.' };
+    }
 }
 
-async function forgotPassword(email) {
-    const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+/**
+ * Authentication APIs
+ */
+
+// Register a new user
+export async function registerUser(username, email, password, role) {
+    return fetchAPI('/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
+        body: { username, email, password, role }
     });
-    return res.json();
 }
 
-async function resetPassword(token, newPassword) {
-    const res = await fetch(`${API_BASE}/auth/reset-password`, {
+// Login user
+export async function loginUser(username, password) {
+    return fetchAPI('/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, newPassword })
+        body: { username, password }
     });
-    return res.json();
 }
 
-async function getWorkers(skill = '', maxRate = '') {
-    let url = `${API_BASE}/workers?`;
-    if (skill)   url += `skill=${encodeURIComponent(skill)}&`;
-    if (maxRate) url += `maxRate=${maxRate}`;
-    const res = await fetch(url);
-    return res.json();
-}
-
-async function getMyProfile() {
-    const res = await fetch(`${API_BASE}/workers/me`, {
-        method: 'GET',
-        headers: getAuthHeaders()
-    });
-    return res.json();
-}
-
-async function saveProfile(profileData) {
-    const res = await fetch(`${API_BASE}/workers`, {
+// Forgot password - request reset email
+export async function forgotPassword(email) {
+    return fetchAPI('/auth/forgot-password', {
         method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(profileData)
+        body: { email }
     });
-    return res.json();
 }
 
-async function deleteAccountPermanently() {
-    const res = await fetch(`${API_BASE}/auth/delete-account`, {
-        method: 'DELETE',
-        headers: getAuthHeaders()
+// Reset password with token
+export async function resetPassword(token, newPassword) {
+    return fetchAPI('/auth/reset-password', {
+        method: 'POST',
+        body: { token, newPassword }
     });
-    return res.json();
+}
+
+// Delete account permanently
+export async function deleteAccountPermanently() {
+    return fetchAPI('/auth/delete-account', {
+        method: 'DELETE'
+    });
+}
+
+/**
+ * Worker Profile APIs
+ */
+
+// Get all workers (with optional filters)
+export async function getWorkers(skill = '', maxRate = '') {
+    const params = new URLSearchParams();
+    if (skill) params.append('skill', skill);
+    if (maxRate) params.append('maxRate', maxRate);
+
+    const query = params.toString() ? `?${params.toString()}` : '';
+    return fetchAPI(`/workers${query}`);
+}
+
+// Get current user's worker profile
+export async function getMyProfile() {
+    return fetchAPI('/workers/me');
+}
+
+// Save/update worker profile
+export async function saveProfile(profile) {
+    return fetchAPI('/workers', {
+        method: 'POST',
+        body: profile
+    });
 }
