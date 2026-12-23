@@ -196,16 +196,13 @@
                     </div>
                 </div>
 
-                <!-- REACTIVE AFRICA + NIGERIA DOT MAP -->
-                <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 border-cyan-500/20">
-                    <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
-                        <span>AFRICA &rarr; NIGERIA COVERAGE</span>
-                        <span id="map-badge" class="text-cyan-300">ALL TRADES</span>
-                    </div>
-                    <canvas id="c" class="w-full h-[360px] sm:h-[440px] xl:h-[500px] block" style="touch-action:pan-y" role="img" aria-label="Reactive dot map of Africa highlighting Nigeria"></canvas>
-                    <input id="map-q" maxlength="40" autocomplete="off" aria-label="Filter map by trade" placeholder="Type a trade (e.g. plumbing, carpentry) &amp; press Enter"
-                           class="w-full bg-transparent border-b-2 border-cyan-400 py-3 text-base sm:text-lg text-white placeholder-slate-500 focus:outline-none">
-                    <p id="api-line" class="font-mono text-[11px] text-slate-400 mt-2.5 break-all" aria-live="polite">Connecting…</p>
+                <!-- FLOATING GLOBE -->
+                <div class="lg:col-span-5 min-w-0 flex flex-col items-center">
+                    <canvas id="world-globe" class="w-full h-[380px] sm:h-[500px] xl:h-[580px] block cursor-grab" style="touch-action:pan-y" role="img" aria-label="Floating globe highlighting Nigerian cities. Drag sideways to turn it."></canvas>
+                    <input id="globe-q" maxlength="40" autocomplete="off" enterkeyhint="search" aria-label="Search the globe by city or trade" placeholder="Search a city or trade"
+                           class="w-64 max-w-full rounded-full bg-white/5 border border-cyan-400/30 px-5 py-2.5 text-center text-base text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300">
+                    <span id="globe-badge" class="sr-only" aria-live="polite">All trades</span>
+                    <p id="api-line" class="sr-only" aria-live="polite">Connecting…</p>
                 </div>
             </div>
         </div>
@@ -583,143 +580,272 @@
             draw(0);
         })();
 
-        // 2. Reactive Africa Dot Map with Nigeria Highlighted (no text spelling)
-        (function initAfricaDotMap() {
-            const canvas = document.getElementById('c');
-            const input = document.getElementById('map-q');
-            const badge = document.getElementById('map-badge');
+        // 2. Reactive world globe (plain canvas, no libraries)
+        (function initGlobe() {
+            const canvas = document.getElementById('world-globe');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
+            const input = document.getElementById('globe-q');
+            const badge = document.getElementById('globe-badge');
             const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const RAD = Math.PI / 180;
 
-            // Simplified lon/lat polygons for Africa & Nigeria
-            const AFRICA_POLY = [
-                [-17, 15], [-16, 21], [-12, 27], [-6, 35], [10, 37], [12, 33], [25, 32], [32, 31],
-                [35, 22], [43, 12], [51, 12], [49, 5], [41, -2], [40, -11], [35, -24], [28, -33],
-                [18, -34], [15, -23], [12, -16], [12, -6], [9, 2], [9, 5], [2, 6], [-5, 5],
-                [-8, 4], [-13, 9], [-17, 14]
+            // Simplified coastlines as [longitude, latitude]
+            const LAND = [
+                // Africa
+                [[-17,15],[-17,21],[-10,30],[-6,36],[10,37],[11,33],[20,31],[32,31],[35,28],[39,18],[43,12],[51,12],[49,5],[40,-3],[40,-15],[35,-20],[33,-26],[27,-34],[18,-35],[12,-17],[13,-6],[9,-1],[9,4],[4,6],[-8,4],[-13,9]],
+                // Europe and Asia
+                [[-9,37],[-9,43],[-1,44],[-5,48],[4,52],[8,57],[12,54],[22,55],[30,60],[22,60],[18,56],[11,59],[5,59],[5,62],[15,69],[28,71],[45,68],[70,73],[105,77],[140,73],[180,69],[180,65],[163,60],[156,51],[155,59],[135,55],[140,48],[129,35],[122,39],[122,30],[110,20],[106,9],[100,13],[104,1],[98,8],[94,17],[89,22],[80,15],[77,8],[72,20],[66,25],[57,25],[52,16],[43,13],[35,28],[36,36],[27,37],[23,37],[19,42],[13,45],[18,40],[16,38],[9,44],[3,43],[-2,37]],
+                // North America
+                [[-168,66],[-156,71],[-125,70],[-95,69],[-82,73],[-62,60],[-56,52],[-66,45],[-75,35],[-81,31],[-80,25],[-84,30],[-97,28],[-97,21],[-87,21],[-83,10],[-78,8],[-95,16],[-106,23],[-117,32],[-124,40],[-124,48],[-135,58],[-152,60],[-165,55]],
+                // South America
+                [[-78,8],[-72,12],[-60,10],[-50,0],[-35,-6],[-40,-22],[-48,-28],[-58,-38],[-65,-42],[-69,-55],[-74,-50],[-71,-30],[-70,-18],[-81,-5]],
+                // Greenland, Australia, Britain, Madagascar
+                [[-55,60],[-43,60],[-20,70],[-20,82],[-60,82],[-72,78],[-55,70]],
+                [[114,-22],[130,-12],[137,-12],[142,-11],[146,-19],[153,-28],[150,-37],[140,-38],[131,-31],[115,-35]],
+                [[-5,50],[1,51],[2,53],[-2,57],[-5,58],[-5,54]],
+                [[43,-25],[44,-17],[49,-12],[50,-16],[47,-25]]
             ];
-            const NIGERIA_POLY = [
-                [2.7, 6.4], [3.5, 9.2], [4.2, 12.6], [8.5, 13.8], [13.5, 13.2], [14.5, 10.5],
-                [11.8, 7.2], [8.5, 4.5], [5.4, 4.3], [3.2, 6.3]
-            ];
+            const NIGERIA = [[2.7,6.4],[3.6,11.7],[5,13.9],[13.6,13.7],[14.6,11.5],[11,6.8],[8.6,4.8],[6,4.3],[4.5,6.3]];
+            const CITIES = {
+                Abuja: [7.49, 9.07], Lagos: [3.38, 6.52], Kano: [8.52, 12.0], Kaduna: [7.44, 10.52],
+                Ibadan: [3.9, 7.38], 'Port Harcourt': [7.03, 4.82], Enugu: [7.5, 6.46], Maiduguri: [13.15, 11.83]
+            };
 
-            function pointInPoly(lon, lat, poly) {
-                let inside = false;
+            const inside = (lon, lat, poly) => {
+                let hit = false;
                 for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-                    const xi = poly[i][0], yi = poly[i][1];
-                    const xj = poly[j][0], yj = poly[j][1];
-                    const intersect = ((yi > lat) !== (yj > lat)) &&
-                        (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-9) + xi);
-                    if (intersect) inside = !inside;
+                    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+                    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) hit = !hit;
                 }
-                return inside;
+                return hit;
+            };
+
+            // Evenly spread dots over land; a denser patch for Nigeria
+            const dots = [];
+            const N = 9000, golden = 180 * (3 - Math.sqrt(5));
+            for (let i = 0; i < N; i++) {
+                const lat = Math.asin(1 - 2 * (i + 0.5) / N) / RAD;
+                const lon = ((i * golden) % 360) - 180;
+                if (!inside(lon, lat, NIGERIA) && LAND.some(p => inside(lon, lat, p))) dots.push({ lon, lat, ng: false });
+            }
+            for (let lat = 4.4; lat < 14; lat += 0.85)
+                for (let lon = 2.8; lon < 14.6; lon += 0.85)
+                    if (inside(lon, lat, NIGERIA)) dots.push({ lon, lat, ng: true });
+
+            let w = 0, h = 0, R = 0;
+            let rotLon = 8, rotLat = 12;       // point facing the viewer
+            let target = null, selected = null, pulse = 0, drag = null, idleAt = 0;
+            let visible = true, frame = 0;
+
+            function project(lon, lat) {
+                const l = (lon - rotLon) * RAD, p = lat * RAD, p0 = rotLat * RAD;
+                const z = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+                return {
+                    x: w / 2 + R * Math.cos(p) * Math.sin(l),
+                    y: h / 2 - R * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l)),
+                    z
+                };
             }
 
-            let dots = [];
-            let pulseWave = 0;
-            let pointer = { x: -9999, y: -9999 };
+            function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
 
-            function buildDots() {
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                const w = canvas.clientWidth || 420;
-                const h = canvas.clientHeight || 460;
-                canvas.width = Math.floor(w * dpr);
-                canvas.height = Math.floor(h * dpr);
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-                dots = [];
-                const step = Math.max(8, Math.round(Math.min(w, h) / 42));
-                for (let py = 12; py < h - 12; py += step) {
-                    for (let px = 12; px < w - 12; px += step) {
-                        const lon = -22 + (px / w) * 78;
-                        const lat = 40 - (py / h) * 78;
-                        const inAfrica = pointInPoly(lon, lat, AFRICA_POLY);
-                        const inNigeria = pointInPoly(lon, lat, NIGERIA_POLY);
-                        if (!inAfrica && !inNigeria) continue;
-                        dots.push({
-                            bx: px,
-                            by: py,
-                            x: px,
-                            y: py,
-                            nigeria: inNigeria,
-                            phase: Math.random() * Math.PI * 2
-                        });
-                    }
+            function line(points) {
+                ctx.beginPath();
+                let pen = false;
+                for (const [lon, lat] of points) {
+                    const q = project(lon, lat);
+                    if (q.z <= 0) { pen = false; continue; }
+                    pen ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y);
+                    pen = true;
                 }
+                ctx.stroke();
             }
 
-            function draw(t) {
-                const w = canvas.clientWidth || 420;
-                const h = canvas.clientHeight || 460;
-                ctx.clearRect(0, 0, w, h);
+            const grid = [];
+            for (let lon = -180; lon < 180; lon += 30) grid.push(Array.from({ length: 33 }, (_, i) => [lon, -80 + i * 5]));
+            for (let lat = -60; lat <= 60; lat += 30) grid.push(Array.from({ length: 73 }, (_, i) => [-180 + i * 5, lat]));
 
-                if (pulseWave > 0) {
-                    pulseWave = Math.max(0, pulseWave - 0.015);
-                }
+            const stars = Array.from({ length: 60 }, () => {
+                const a = Math.random() * Math.PI * 2;
+                return { a, d: 1.12 + Math.random() * 0.25, s: 0.4 + Math.random() * 1.1, f: Math.random() * 6 };
+            });
+            const RINGS = [
+                { r: 1.3, squash: 0.28, tilt: -0.38, speed: 0.0007, color: '56,189,248' },
+                { r: 1.22, squash: 0.42, tilt: 0.62, speed: -0.0005, color: '52,211,153' }
+            ];
 
-                // Nigeria center for reactive ripple
-                const nx = ((8.6 - (-22)) / 78) * w;
-                const ny = ((40 - 9.1) / 78) * h;
-
-                if (pulseWave > 0) {
-                    const radius = (1 - pulseWave) * Math.max(w, h) * 0.55;
-                    ctx.strokeStyle = `rgba(56, 189, 248, ${(pulseWave * 0.55).toFixed(3)})`;
-                    ctx.lineWidth = 2;
+            // Each ring is drawn twice: its far half behind the globe, its near half in front
+            function orbits(t, front) {
+                for (const o of RINGS) {
+                    ctx.save();
+                    ctx.translate(w / 2, h / 2);
+                    ctx.rotate(o.tilt);
+                    ctx.strokeStyle = `rgba(${o.color},${front ? 0.5 : 0.16})`;
+                    ctx.lineWidth = 1;
                     ctx.beginPath();
-                    ctx.arc(nx, ny, radius, 0, Math.PI * 2);
+                    ctx.ellipse(0, 0, R * o.r, R * o.r * o.squash, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2);
                     ctx.stroke();
-                }
-
-                for (const d of dots) {
-                    const dx = pointer.x - d.bx;
-                    const dy = pointer.y - d.by;
-                    const dist = Math.hypot(dx, dy);
-                    let ox = 0, oy = 0;
-                    if (dist < 85 && dist > 1) {
-                        const pull = (1 - dist / 85) * 6;
-                        ox = (dx / dist) * pull;
-                        oy = (dy / dist) * pull;
+                    for (let i = 0; i < 18; i++) {   // satellite with a fading tail
+                        const a = t * o.speed - i * 0.035 * Math.sign(o.speed);
+                        if ((Math.sin(a) > 0) !== front) continue;
+                        ctx.fillStyle = `rgba(${o.color},${1 - i / 18})`;
+                        circle(Math.cos(a) * R * o.r, Math.sin(a) * R * o.r * o.squash, 3.2 * (1 - i / 24));
+                        ctx.fill();
                     }
-                    const sway = reduced ? 0 : Math.sin(t * 0.002 + d.phase) * (d.nigeria ? 1.8 : 0.8);
-                    d.x += (d.bx + ox - d.x) * 0.16;
-                    d.y += (d.by + oy + sway - d.y) * 0.16;
-
-                    const glowBoost = pulseWave * (d.nigeria ? 2.4 : 0.8);
-                    ctx.fillStyle = d.nigeria
-                        ? `rgba(56, 189, 248, ${Math.min(1, 0.78 + glowBoost * 0.2).toFixed(3)})`
-                        : 'rgba(148, 163, 184, 0.34)';
-                    ctx.beginPath();
-                    ctx.arc(d.x, d.y, d.nigeria ? 2.9 + glowBoost * 0.5 : 1.7, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.restore();
                 }
-
-                if (!reduced) requestAnimationFrame(draw);
             }
 
-            canvas.addEventListener('pointermove', e => {
-                const r = canvas.getBoundingClientRect();
-                pointer.x = e.clientX - r.left;
-                pointer.y = e.clientY - r.top;
-            }, { passive: true });
-            canvas.addEventListener('pointerleave', () => { pointer.x = -9999; pointer.y = -9999; });
-            canvas.addEventListener('click', () => { pulseWave = 1; });
-
-            if (input) {
-                input.addEventListener('keydown', e => {
-                    if (e.key !== 'Enter') return;
-                    const q = input.value.trim();
-                    pulseWave = 1;
-                    if (badge) badge.textContent = q ? q.toUpperCase() : 'ALL TRADES';
-                    skillSearch.value = q;
-                    renderTalent();
-                    if (q) showRouteToast(`Pulsed Nigeria map & filtered "${q}"`);
+            // Glowing arcs from Abuja to the other cities, lifted off the surface
+            function arcs(t) {
+                const a = project(...CITIES.Abuja);
+                if (a.z <= 0) return;
+                Object.entries(CITIES).slice(1).forEach(([name, pos], i) => {
+                    const b = project(...pos);
+                    if (b.z <= 0) return;
+                    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                    const lift = 1.12 + Math.hypot(b.x - a.x, b.y - a.y) / R;
+                    const cx = w / 2 + (mx - w / 2) * lift, cy = h / 2 + (my - h / 2) * lift - 14;
+                    ctx.strokeStyle = name === selected ? '#fbbf24' : 'rgba(103,232,249,0.55)';
+                    ctx.lineWidth = name === selected ? 2 : 1;
+                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(cx, cy, b.x, b.y); ctx.stroke();
+                    const k = reduced ? 0.5 : (t / 1800 + i / 7) % 1, m = 1 - k;
+                    ctx.fillStyle = '#ffffff';
+                    circle(m * m * a.x + 2 * m * k * cx + k * k * b.x, m * m * a.y + 2 * m * k * cy + k * k * b.y, 1.8);
+                    ctx.fill();
                 });
             }
 
-            window.addEventListener('resize', buildDots, { passive: true });
-            buildDots();
-            draw(0);
+            function render(t) {
+                ctx.clearRect(0, 0, w, h);
+                for (const st of stars) {
+                    ctx.fillStyle = `rgba(191,219,254,${reduced ? 0.4 : 0.25 + 0.35 * Math.sin(t * 0.002 + st.f)})`;
+                    circle(w / 2 + Math.cos(st.a) * R * st.d, h / 2 + Math.sin(st.a) * R * st.d, st.s); ctx.fill();
+                }
+                const halo = ctx.createRadialGradient(w / 2, h / 2, R * 0.9, w / 2, h / 2, R * 1.35);
+                halo.addColorStop(0, 'rgba(56,189,248,0.42)');
+                halo.addColorStop(0.3, 'rgba(37,99,235,0.16)');
+                halo.addColorStop(1, 'rgba(37,99,235,0)');
+                ctx.fillStyle = halo; circle(w / 2, h / 2, R * 1.35); ctx.fill();
+                orbits(t, false);
+                const glow = ctx.createRadialGradient(w / 2 - R * 0.3, h / 2 - R * 0.3, R * 0.1, w / 2, h / 2, R);
+                glow.addColorStop(0, '#1d4680');
+                glow.addColorStop(0.85, '#0a1428');
+                glow.addColorStop(1, '#10305c');
+                ctx.fillStyle = glow; circle(w / 2, h / 2, R); ctx.fill();
+                ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 1; circle(w / 2, h / 2, R); ctx.stroke();
+                ctx.strokeStyle = 'rgba(96,165,250,0.13)'; grid.forEach(line);
+
+                for (const d of dots) {
+                    const q = project(d.lon, d.lat);
+                    if (q.z <= 0) continue;
+                    ctx.fillStyle = d.ng ? `rgba(52,211,153,${0.5 + q.z * 0.5})` : `rgba(148,197,253,${0.15 + q.z * 0.55})`;
+                    circle(q.x, q.y, (d.ng ? 1.8 : 1.3) * (0.6 + q.z * 0.4)); ctx.fill();
+                }
+
+                arcs(t);
+                const home = project(...CITIES.Abuja);
+                ctx.font = '600 11px Inter, sans-serif';
+                for (const [name, pos] of Object.entries(CITIES)) {
+                    const q = project(...pos);
+                    if (q.z <= 0) continue;
+                    const active = name === selected;
+                    ctx.fillStyle = active ? '#fbbf24' : '#ffffff';
+                    circle(q.x, q.y, active ? 4.5 : 2.4); ctx.fill();
+                    if (active || (!selected && (name === 'Abuja' || name === 'Lagos'))) {
+                        ctx.textAlign = name === 'Lagos' ? 'right' : 'left';
+                        ctx.fillText(name, q.x + (name === 'Lagos' ? -8 : 8), q.y - 6);
+                    }
+                }
+                if (home.z > 0) {
+                    const k = reduced ? 0.4 : (t % 2200) / 2200;
+                    ctx.strokeStyle = `rgba(56,189,248,${1 - k})`;
+                    circle(home.x, home.y, 6 + k * 22); ctx.stroke();
+                    if (pulse > 0) {
+                        ctx.strokeStyle = `rgba(251,191,36,${pulse})`;
+                        ctx.lineWidth = 2;
+                        circle(home.x, home.y, (1 - pulse) * R); ctx.stroke();
+                    }
+                }
+                orbits(t, true);
+            }
+
+            function tick(t) {
+                frame = 0;
+                if (target) {
+                    const dLon = ((target[0] - rotLon + 540) % 360) - 180;
+                    const step = reduced ? 1 : 0.09;
+                    rotLon += dLon * step;
+                    rotLat += (target[1] - rotLat) * step;
+                    if (Math.abs(dLon) < 0.2 && Math.abs(target[1] - rotLat) < 0.2) target = null;
+                } else if (!drag && !reduced && !selected && t > idleAt) {
+                    rotLon += 0.12;
+                }
+                pulse = Math.max(0, pulse - 0.014);
+                canvas.style.transform = reduced || drag ? '' : `translateY(${Math.sin(t / 1100) * 9}px)`;
+                render(t);
+                if (visible && (!reduced || target || pulse > 0)) wake();
+            }
+            function wake() { if (!frame) frame = requestAnimationFrame(tick); }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = canvas.clientWidth || 360;
+                h = canvas.clientHeight || 360;
+                R = Math.min(w, h) * 0.36;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                render(performance.now());
+                wake();
+            }
+
+            canvas.addEventListener('pointerdown', e => {
+                drag = { x: e.clientX, y: e.clientY, moved: 0 };
+                target = null; selected = null;
+                canvas.setPointerCapture(e.pointerId);
+            });
+            canvas.addEventListener('pointermove', e => {
+                if (!drag) return;
+                const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+                rotLon -= dx * 0.4;
+                rotLat = Math.max(-60, Math.min(60, rotLat + dy * 0.3));
+                drag = { x: e.clientX, y: e.clientY, moved: drag.moved + Math.abs(dx) + Math.abs(dy) };
+                wake();
+            });
+            const release = () => {
+                if (!drag) return;
+                if (drag.moved < 6) { pulse = 1; target = [...CITIES.Abuja]; }
+                drag = null;
+                idleAt = performance.now() + 2500;
+                wake();
+            };
+            canvas.addEventListener('pointerup', release);
+            canvas.addEventListener('pointercancel', release);
+
+            input.addEventListener('keydown', e => {
+                if (e.key !== 'Enter') return;
+                const q = input.value.trim();
+                const city = Object.keys(CITIES).find(c => q && c.toLowerCase() === q.toLowerCase());
+                selected = city || null;
+                target = [...CITIES[city || 'Abuja']];
+                pulse = 1;
+                idleAt = performance.now() + 4000;
+                badge.textContent = q ? q.toUpperCase() : 'ALL TRADES';
+                skillSearch.value = city ? '' : q;   // cities move the globe, trades filter the list
+                renderTalent();
+                if (q) showRouteToast(city ? `Showing ${city}` : `Filtered trades by "${q}"`);
+                input.blur();
+                wake();
+            });
+
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                if (visible) wake();
+            }).observe(canvas);
+            window.addEventListener('resize', resize, { passive: true });
+            resize();
         })();
 
         renderTalent();
@@ -727,5 +853,3 @@
     </script>
 </body>
 </html>
-
-```
